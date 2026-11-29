@@ -12,11 +12,11 @@ Constraints from `CLAUDE.md`: the API is async all the way down, with no blockin
 ## Decision
 
 - **Postgres** is the database, in development, tests, CI and production.
-- **SQLAlchemy 2.0 with its async extension** talks to it, through the **psycopg 3** driver in async mode (`postgresql+psycopg://`). Models use the typed `Mapped[...]` style so mypy checks them. The engine and session factory are created in the app's lifespan, not at import time, and routes get a session through a FastAPI dependency.
+- **SQLAlchemy 2.1 with its async extension** talks to it, through the **psycopg 3** driver in async mode (`postgresql+psycopg://`). Models use the typed `Mapped[...]` style so mypy checks them. The engine and session factory are created in the app's lifespan, not at import time, and routes get a session through a FastAPI dependency.
 - **Alembic** owns the schema. Every schema change is a migration in the repo. The app never creates tables itself (no `metadata.create_all`).
 - **testcontainers** starts a throwaway Postgres for integration tests, and the test fixture runs the Alembic migrations against it, so tests use the same schema as production.
 - Local development uses Postgres from a `docker-compose.yml`.
-- One pinned Postgres major version is used everywhere: docker-compose, testcontainers and CI. #29 picks the number.
+- One pinned Postgres major version is used everywhere: docker-compose, testcontainers and CI. #29 picked 18 (`postgres:18-alpine`).
 
 SQLAlchemy models are storage only. Pydantic models stay the API contract, and a service layer converts between them.
 
@@ -44,6 +44,6 @@ Schema conventions:
 
 - `just check` and the `api` CI job need Docker, because testcontainers starts Postgres. GitHub's Ubuntu runners include Docker. Locally, Docker Desktop (or another runtime) must be running, and the README will say so. Without Docker, `just check` fails with a clear message. Integration tests are never skipped, so a green local run still means a green CI run.
 - Integration tests are slower than unit tests: starting a container takes a few seconds. Starting one container per test session, not per test, keeps this small.
-- Contributors need to know SQLAlchemy 2.0's async session rules, for example that lazy loading does not work in async code. Relationships must be loaded explicitly.
+- Contributors need to know SQLAlchemy's async session rules, for example that lazy loading does not work in async code. Relationships must be loaded explicitly.
 - Every schema change needs a migration, which is more ceremony but keeps every environment on the same schema.
 - Three new runtime dependencies (`sqlalchemy`, `psycopg[binary]`, `alembic`) and one dev dependency (`testcontainers`), added in #29.

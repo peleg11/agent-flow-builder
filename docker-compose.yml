@@ -1,0 +1,28 @@
+# Postgres for local development: `docker compose up -d --wait`. Tests don't use it; they start
+# their own throwaway database with testcontainers (apps/api/tests/conftest.py).
+services:
+  postgres:
+    # The one pinned Postgres major version (ADR-0002). Keep it in step with
+    # POSTGRES_IMAGE in apps/api/tests/conftest.py.
+    image: postgres:18-alpine
+    environment:
+      # Local-only credentials, matching the default database_url in apps/api settings.
+      POSTGRES_USER: agent_flow
+      POSTGRES_PASSWORD: agent_flow
+      POSTGRES_DB: agent_flow
+    ports:
+      # Bound to localhost only, so the database isn't reachable from the network.
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      # Over TCP on purpose: while initdb runs, the image's temporary server listens only on
+      # the Unix socket, so a socket check would report ready too early.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "agent_flow", "-d", "agent_flow"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+    volumes:
+      # Postgres 18 images keep their data under /var/lib/postgresql (older ones used .../data).
+      - postgres-data:/var/lib/postgresql
+
+volumes:
+  postgres-data:
