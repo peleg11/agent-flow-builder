@@ -31,6 +31,7 @@ The API serves a health check locally: see [apps/api/README.md](apps/api/README.
 - Python 3.12 or newer, with [uv](https://docs.astral.sh/uv/)
 - Node.js 22.22+, 24.15+ or 26+, with [pnpm](https://pnpm.io/)
 - [just](https://just.systems/)
+- [Docker](https://docs.docker.com/get-docker/), running: the API's tests start Postgres in a container, so `just check` and `just api` fail without it
 
 Run `pnpm install` once in `apps/web`. Then, from the repo root:
 
