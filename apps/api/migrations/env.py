@@ -33,13 +33,15 @@ def run_migrations(connection: Connection) -> None:
 
 async def run_migrations_online() -> None:
     engine = create_async_engine(database_url)
-    async with engine.connect() as connection:
-        await connection.run_sync(run_migrations)
-    await engine.dispose()
+    try:
+        async with engine.connect() as connection:
+            await connection.run_sync(run_migrations)
+    finally:
+        await engine.dispose()
 
 
-# shortcut: offline mode (`alembic upgrade --sql`, which prints SQL instead of running it)
-# is not supported. Add it if we ever need to hand SQL to someone else to run.
+# Offline mode (`alembic upgrade --sql`) prints SQL for someone else to run. We always run
+# migrations ourselves, so it isn't supported, and asking for it fails loudly.
 if context.is_offline_mode():
     raise SystemExit("Offline mode is not supported. Run migrations against a database.")
 asyncio.run(run_migrations_online())

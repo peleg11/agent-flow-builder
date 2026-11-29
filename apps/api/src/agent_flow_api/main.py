@@ -1,7 +1,6 @@
 """Builds the FastAPI app. `app` is the object `fastapi dev` serves."""
 
-from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
+from functools import partial
 
 from fastapi import FastAPI
 
@@ -12,12 +11,11 @@ from agent_flow_api.settings import Settings
 
 def create_app(settings: Settings) -> FastAPI:
     # Settings come in as a parameter so tests can build an app with any configuration.
-    @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-        async with database_lifespan(app, settings.database_url):
-            yield
-
-    app = FastAPI(title="agent-flow-builder API", debug=settings.debug, lifespan=lifespan)
+    app = FastAPI(
+        title="agent-flow-builder API",
+        debug=settings.debug,
+        lifespan=partial(database_lifespan, database_url=settings.database_url),
+    )
     app.include_router(health.router)
     return app
 

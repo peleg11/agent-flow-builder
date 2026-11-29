@@ -23,10 +23,10 @@ Settings are read from environment variables prefixed with `AGENT_FLOW_API_`, an
 
 The API stores data in Postgres, through async SQLAlchemy and the psycopg 3 driver. Alembic owns the schema. Why: [ADR-0002](../../docs/adr/0002-persistence.md). You need [Docker](https://docs.docker.com/get-docker/) running, both for the local database and for the tests.
 
-To run the API against a local database, start Postgres in the background and apply every migration, from the repo root:
+To run the API against a local database, start Postgres in the background and apply every migration, from the repo root. `--wait` returns only once Postgres accepts connections, so the migration doesn't race its first start:
 
 ```sh
-docker compose up -d
+docker compose up -d --wait
 (cd apps/api && uv run alembic upgrade head)
 ```
 
@@ -34,7 +34,7 @@ The default `AGENT_FLOW_API_DATABASE_URL` already points at that database. `dock
 
 To change the schema, add a migration with `uv run alembic revision -m "what it changes"` from `apps/api`, edit the new file in `migrations/versions/`, and apply it with `uv run alembic upgrade head`. The app never creates tables itself.
 
-The tests don't use the compose database. `uv run pytest` starts its own Postgres with testcontainers, runs the migrations against it and removes it afterwards, so Docker must be running. If it isn't, the database tests fail with a `DockerException` saying it can't connect.
+The tests don't use the compose database. `uv run pytest` starts its own Postgres with testcontainers, runs the migrations against it and removes it afterwards, so Docker must be running. If it isn't, the database tests fail with `Could not start the test Postgres container. Is Docker running?`, followed by docker's own error.
 
 ## Commands
 

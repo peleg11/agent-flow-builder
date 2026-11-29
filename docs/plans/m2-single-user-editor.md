@@ -28,7 +28,7 @@ Three chains can run in parallel at the start: the backend (#27, #29), the engin
 
 ## Decisions
 
-- [ADR-0002](../adr/0002-persistence.md): Postgres, SQLAlchemy 2.0 async, Alembic, testcontainers.
+- [ADR-0002](../adr/0002-persistence.md): Postgres, SQLAlchemy 2.1 async, Alembic, testcontainers.
 - [ADR-0003](../adr/0003-graph-storage.md): a workflow's graph is one JSONB column.
 
 ## Roadmap

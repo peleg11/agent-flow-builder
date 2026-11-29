@@ -1,4 +1,4 @@
-# Postgres for local development: `docker compose up -d`. Tests don't use it; they start
+# Postgres for local development: `docker compose up -d --wait`. Tests don't use it; they start
 # their own throwaway database with testcontainers (apps/api/tests/conftest.py).
 services:
   postgres:
@@ -13,6 +13,13 @@ services:
     ports:
       # Bound to localhost only, so the database isn't reachable from the network.
       - "127.0.0.1:5432:5432"
+    healthcheck:
+      # Over TCP on purpose: while initdb runs, the image's temporary server listens only on
+      # the Unix socket, so a socket check would report ready too early.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "agent_flow", "-d", "agent_flow"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
     volumes:
       # Postgres 18 images keep their data under /var/lib/postgresql (older ones used .../data).
       - postgres-data:/var/lib/postgresql
