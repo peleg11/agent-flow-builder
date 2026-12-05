@@ -12,6 +12,7 @@ The dependency points one way only: this package imports the engine, never the r
 | `src/agent_flow_api/health.py` | `GET /health`, which returns `{"status": "ok"}` while the process is up. |
 | `src/agent_flow_api/settings.py` | Configuration from environment variables, using pydantic-settings. |
 | `src/agent_flow_api/database.py` | Creates the database engine when the app starts and disposes of it on shutdown. `get_session` is the dependency that gives a route a session. |
+| `src/agent_flow_api/workflows.py` | The workflow API contract: Pydantic models for a workflow, its graph and `GraphProblem`, and `validate_workflow_graph`, which checks a graph with the engine. |
 | `alembic.ini`, `migrations/` | Alembic config and schema migrations. See [Database](#database). |
 | `tests/conftest.py` | The `database_url` fixture: a throwaway Postgres from testcontainers, with every migration applied. |
 
