@@ -68,10 +68,15 @@ class WorkflowGraph(ContractModel):
     edges: list[WorkflowEdge]
 
 
-class Workflow(ContractModel):
-    id: UUID
+class WorkflowCreate(ContractModel):
+    """The body of `POST /workflows`: what the client chooses. The server sets the rest."""
+
     name: str
     graph: WorkflowGraph
+
+
+class Workflow(WorkflowCreate):
+    id: UUID
     created_at: datetime
     updated_at: datetime
 
@@ -83,6 +88,14 @@ class GraphProblem(ContractModel):
     code: engine.ProblemCode
     message: str
     node_ids: list[str]
+
+
+class InvalidGraph(ContractModel):
+    """The 422 body for a graph that failed validation."""
+
+    # `detail` because HTTPException puts its payload there, the same key as FastAPI's own
+    # 404 and 422 bodies.
+    detail: list[GraphProblem]
 
 
 def to_api_problem(problem: engine.GraphProblem) -> GraphProblem:
