@@ -21,7 +21,6 @@ if config.config_file_name is not None:
 # sqlalchemy.url. Otherwise the URL comes from Settings, the same place the app reads it.
 database_url = config.get_main_option("sqlalchemy.url") or Settings().database_url
 
-# What `alembic revision --autogenerate` compares the database against.
 target_metadata = Base.metadata
 
 

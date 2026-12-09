@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from agent_flow_api.main import create_app
 from agent_flow_api.settings import Settings
+from agent_flow_api.workflows import InvalidGraph, InvalidRequest, NotFound
 
 
 @pytest.fixture
@@ -47,22 +48,37 @@ def test_a_graph_with_a_cycle_is_rejected_with_its_problems(client: TestClient) 
     response = client.post("/workflows", json={"name": "Loop", "graph": graph})
 
     assert response.status_code == 422
-    [problem] = response.json()["detail"]
-    assert problem["code"] == "cycle"
-    assert problem["node_ids"] == ["a", "b"]
+    [problem] = InvalidGraph.model_validate(response.json()).detail
+    assert problem.code == "cycle"
+    assert problem.node_ids == ["a", "b"]
+
+
+def test_a_malformed_body_gets_the_documented_validation_422(client: TestClient) -> None:
+    node = {"id": "a", "position": {"x": 0, "y": 0}, "config": {"type": "sql"}}
+
+    response = client.post("/workflows", json={"name": "Bad", "graph": {"nodes": [node]}})
+
+    assert response.status_code == 422
+    # Validating with the model the schema advertises is what checks that they agree.
+    InvalidRequest.model_validate(response.json())
 
 
 def test_an_unknown_id_returns_404(client: TestClient) -> None:
     response = client.get(f"/workflows/{uuid4()}")
 
     assert response.status_code == 404
+    NotFound.model_validate(response.json())
 
 
-def test_the_schema_documents_the_invalid_graph_response(client: TestClient) -> None:
-    # The frontend's types are generated from this schema (#33), so the 422 body must be in it.
+def test_the_schema_documents_both_422_bodies(client: TestClient) -> None:
+    # The frontend's types are generated from this schema (#33), so both bodies must be in it.
     schema = client.get("/openapi.json").json()
 
     invalid = schema["paths"]["/workflows"]["post"]["responses"]["422"]
-    assert invalid["content"]["application/json"]["schema"] == {
-        "$ref": "#/components/schemas/InvalidGraph"
-    }
+    assert invalid["content"]["application/json"]["schema"]["anyOf"] == [
+        {"$ref": "#/components/schemas/InvalidGraph"},
+        {"$ref": "#/components/schemas/InvalidRequest"},
+    ]
+    # No dangling references: every model the union points at is defined.
+    defined = schema["components"]["schemas"].keys()
+    assert {"InvalidGraph", "InvalidRequest", "InvalidField", "NotFound"} <= defined
