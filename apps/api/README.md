@@ -1,6 +1,6 @@
 # agent-flow-api
 
-The FastAPI service for agent-flow-builder. It will handle HTTP, server-sent events and persistence, and call into [`packages/engine`](../../packages/engine) to run workflow graphs. For now it serves `GET /health`, and creates and reads workflows with `POST /workflows` and `GET /workflows/{id}`.
+The FastAPI service for agent-flow-builder. It will handle HTTP, server-sent events and persistence, and call into [`packages/engine`](../../packages/engine) to run workflow graphs. For now it serves `GET /health`, and creates, lists, reads, replaces and deletes workflows under `/workflows`.
 
 The dependency points one way only: this package imports the engine, never the reverse. See [ADR-0001](../../docs/adr/0001-monorepo-layout.md).
 
@@ -12,9 +12,9 @@ The dependency points one way only: this package imports the engine, never the r
 | `src/agent_flow_api/health.py` | `GET /health`, which returns `{"status": "ok"}` while the process is up. |
 | `src/agent_flow_api/settings.py` | Configuration from environment variables, using pydantic-settings. |
 | `src/agent_flow_api/database.py` | Creates the database engine when the app starts and disposes of it on shutdown. `get_session` is the dependency that gives a route a session. |
-| `src/agent_flow_api/workflows.py` | The workflow API contract: Pydantic models for a workflow, its graph, the `WorkflowCreate` request body, `GraphProblem` and the `InvalidGraph` 422 body, and `validate_workflow_graph`, which checks a graph with the engine. |
-| `src/agent_flow_api/workflow_service.py` | Creates and reads workflows: validates the graph before saving, and converts between the contract models and the table rows. |
-| `src/agent_flow_api/workflow_routes.py` | `POST /workflows` (201, or 422 with the graph's problems) and `GET /workflows/{id}` (404 if it doesn't exist). Thin: maps the service to HTTP. |
+| `src/agent_flow_api/workflows.py` | The workflow API contract: Pydantic models for a workflow, its graph, the `WorkflowCreate` request body, `WorkflowSummary` (one entry of the list), `GraphProblem` and the `InvalidGraph` 422 body, and `validate_workflow_graph`, which checks a graph with the engine. |
+| `src/agent_flow_api/workflow_service.py` | Creates, lists, reads, replaces and deletes workflows: validates the graph before every save, and converts between the contract models and the table rows. |
+| `src/agent_flow_api/workflow_routes.py` | `POST /workflows` (201), `GET /workflows` (summaries, most recently updated first), and `GET`, `PUT` (full replace) and `DELETE` (204) on `/workflows/{id}`. A missing id is a 404; a graph that isn't a valid DAG is a 422 with its problems. Thin: maps the service to HTTP. |
 | `src/agent_flow_api/tables.py` | SQLAlchemy models for the database tables (storage only). `Base.metadata` is what Alembic autogenerate compares against. |
 | `alembic.ini`, `migrations/` | Alembic config and schema migrations. See [Database](#database). |
 | `tests/conftest.py` | The `database_url` fixture: a throwaway Postgres from testcontainers, with every migration applied. |

@@ -81,6 +81,14 @@ class Workflow(WorkflowCreate):
     updated_at: datetime
 
 
+class WorkflowSummary(ContractModel):
+    """One entry of `GET /workflows`. No graph: a list needs only enough to pick one."""
+
+    id: UUID
+    name: str
+    updated_at: datetime
+
+
 class GraphProblem(ContractModel):
     """One reason a graph is invalid, so the editor can point at the broken nodes."""
 
