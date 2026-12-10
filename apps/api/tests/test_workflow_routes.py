@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from datetime import datetime
 from typing import Any
 from uuid import uuid4
 
@@ -22,6 +23,20 @@ def llm_node(node_id: str) -> dict[str, Any]:
     return {"id": node_id, "position": {"x": 0.0, "y": 0.0}, "config": config}
 
 
+CHAIN = {"nodes": [llm_node("a"), llm_node("b")], "edges": [{"source": "a", "target": "b"}]}
+CYCLE = {
+    "nodes": [llm_node("a"), llm_node("b")],
+    "edges": [{"source": "a", "target": "b"}, {"source": "b", "target": "a"}],
+}
+
+
+def create(client: TestClient, name: str) -> dict[str, Any]:
+    response = client.post("/workflows", json={"name": name, "graph": CHAIN})
+    assert response.status_code == 201
+    workflow: dict[str, Any] = response.json()
+    return workflow
+
+
 def test_a_created_workflow_can_be_read_back(client: TestClient) -> None:
     graph = {"nodes": [llm_node("a"), llm_node("b")], "edges": [{"source": "a", "target": "b"}]}
 
@@ -40,12 +55,7 @@ def test_a_created_workflow_can_be_read_back(client: TestClient) -> None:
 
 
 def test_a_graph_with_a_cycle_is_rejected_with_its_problems(client: TestClient) -> None:
-    graph = {
-        "nodes": [llm_node("a"), llm_node("b")],
-        "edges": [{"source": "a", "target": "b"}, {"source": "b", "target": "a"}],
-    }
-
-    response = client.post("/workflows", json={"name": "Loop", "graph": graph})
+    response = client.post("/workflows", json={"name": "Loop", "graph": CYCLE})
 
     assert response.status_code == 422
     [problem] = InvalidGraph.model_validate(response.json()).detail
@@ -70,11 +80,90 @@ def test_an_unknown_id_returns_404(client: TestClient) -> None:
     NotFound.model_validate(response.json())
 
 
-def test_the_schema_documents_both_422_bodies(client: TestClient) -> None:
+def test_the_list_has_each_workflow_without_its_graph_newest_first(client: TestClient) -> None:
+    older = create(client, "Older")
+    newer = create(client, "Newer")
+
+    response = client.get("/workflows")
+
+    assert response.status_code == 200
+    # Other tests share this database and leave rows behind, so look only at this test's rows.
+    ours = [item for item in response.json() if item["id"] in {older["id"], newer["id"]}]
+    assert ours == [
+        {"id": newer["id"], "name": "Newer", "updated_at": newer["updated_at"]},
+        {"id": older["id"], "name": "Older", "updated_at": older["updated_at"]},
+    ]
+
+
+def test_a_replaced_workflow_has_the_new_name_and_graph(client: TestClient) -> None:
+    workflow = create(client, "Draft")
+    graph = {"nodes": [llm_node("only")], "edges": []}
+
+    replaced = client.put(f"/workflows/{workflow['id']}", json={"name": "Final", "graph": graph})
+
+    assert replaced.status_code == 200
+    body = replaced.json()
+    assert (body["id"], body["name"], body["graph"]) == (workflow["id"], "Final", graph)
+    assert body["created_at"] == workflow["created_at"]
+    assert datetime.fromisoformat(body["updated_at"]) > datetime.fromisoformat(
+        workflow["updated_at"]
+    )
+    assert client.get(f"/workflows/{workflow['id']}").json() == body
+
+
+def test_saving_without_changes_still_moves_updated_at(client: TestClient) -> None:
+    workflow = create(client, "Same")
+
+    saved = client.put(f"/workflows/{workflow['id']}", json={"name": "Same", "graph": CHAIN})
+
+    assert datetime.fromisoformat(saved.json()["updated_at"]) > datetime.fromisoformat(
+        workflow["updated_at"]
+    )
+
+
+def test_a_replacement_with_a_cycle_is_rejected_and_changes_nothing(client: TestClient) -> None:
+    workflow = create(client, "Draft")
+
+    response = client.put(f"/workflows/{workflow['id']}", json={"name": "Loop", "graph": CYCLE})
+
+    assert response.status_code == 422
+    [problem] = InvalidGraph.model_validate(response.json()).detail
+    assert problem.code == "cycle"
+    assert client.get(f"/workflows/{workflow['id']}").json() == workflow
+
+
+def test_replacing_an_unknown_id_returns_404(client: TestClient) -> None:
+    response = client.put(f"/workflows/{uuid4()}", json={"name": "Ghost", "graph": CHAIN})
+
+    assert response.status_code == 404
+    NotFound.model_validate(response.json())
+
+
+def test_a_deleted_workflow_is_gone(client: TestClient) -> None:
+    workflow = create(client, "Doomed")
+
+    response = client.delete(f"/workflows/{workflow['id']}")
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert client.get(f"/workflows/{workflow['id']}").status_code == 404
+
+
+def test_deleting_an_unknown_id_returns_404(client: TestClient) -> None:
+    response = client.delete(f"/workflows/{uuid4()}")
+
+    assert response.status_code == 404
+    NotFound.model_validate(response.json())
+
+
+@pytest.mark.parametrize(
+    ("path", "method"), [("/workflows", "post"), ("/workflows/{workflow_id}", "put")]
+)
+def test_the_schema_documents_both_422_bodies(client: TestClient, path: str, method: str) -> None:
     # The frontend's types are generated from this schema (#33), so both bodies must be in it.
     schema = client.get("/openapi.json").json()
 
-    invalid = schema["paths"]["/workflows"]["post"]["responses"]["422"]
+    invalid = schema["paths"][path][method]["responses"]["422"]
     assert invalid["content"]["application/json"]["schema"]["anyOf"] == [
         {"$ref": "#/components/schemas/InvalidGraph"},
         {"$ref": "#/components/schemas/InvalidRequest"},
