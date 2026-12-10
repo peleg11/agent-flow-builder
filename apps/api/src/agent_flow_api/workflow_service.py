@@ -58,7 +58,9 @@ async def replace_workflow(
     session: AsyncSession, workflow_id: UUID, replacement: WorkflowCreate
 ) -> Workflow | None:
     check_graph(replacement)
-    row = await session.get(WorkflowRow, workflow_id)
+    # Locked until the commit: a DELETE arriving mid-save would otherwise make the UPDATE match
+    # no row, and SQLAlchemy's StaleDataError would surface as a 500. Now the DELETE waits.
+    row = await session.get(WorkflowRow, workflow_id, with_for_update=True)
     if row is None:
         return None
     row.name = replacement.name
