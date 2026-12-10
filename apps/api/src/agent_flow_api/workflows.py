@@ -68,10 +68,15 @@ class WorkflowGraph(ContractModel):
     edges: list[WorkflowEdge]
 
 
-class Workflow(ContractModel):
-    id: UUID
+class WorkflowCreate(ContractModel):
+    """The body of `POST /workflows`: what the client chooses. The server sets the rest."""
+
     name: str
     graph: WorkflowGraph
+
+
+class Workflow(WorkflowCreate):
+    id: UUID
     created_at: datetime
     updated_at: datetime
 
@@ -83,6 +88,41 @@ class GraphProblem(ContractModel):
     code: engine.ProblemCode
     message: str
     node_ids: list[str]
+
+
+class InvalidGraph(ContractModel):
+    """The 422 body for a graph that failed the engine's validation."""
+
+    # `detail`, the key FastAPI's own error bodies use, so every error body has one shape.
+    detail: list[GraphProblem]
+
+
+# The two models below describe FastAPI's built-in 422 body for a request Pydantic rejects.
+# A route that declares its own 422 (InvalidGraph) drops FastAPI's schema for it, so these
+# document it again. They are not named ValidationError/HTTPValidationError because FastAPI
+# would silently replace models with those names with its own schema.
+class InvalidField(BaseModel):
+    """One reason the request body failed Pydantic validation."""
+
+    # Plain BaseModel, not ContractModel: these describe FastAPI's output, not ours, so the
+    # schema must not claim it has no other fields.
+    loc: list[str | int]
+    msg: str
+    type: str
+    input: JsonValue = None
+    ctx: dict[str, JsonValue] | None = None
+
+
+class InvalidRequest(BaseModel):
+    """The 422 body for a request body that failed Pydantic validation."""
+
+    detail: list[InvalidField]
+
+
+class NotFound(BaseModel):
+    """The 404 body, as FastAPI's HTTPException writes it."""
+
+    detail: str
 
 
 def to_api_problem(problem: engine.GraphProblem) -> GraphProblem:

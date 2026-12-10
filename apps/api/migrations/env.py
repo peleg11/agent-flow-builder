@@ -8,6 +8,7 @@ from sqlalchemy import Connection
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from agent_flow_api.settings import Settings
+from agent_flow_api.tables import Base
 
 config = context.config
 
@@ -20,9 +21,7 @@ if config.config_file_name is not None:
 # sqlalchemy.url. Otherwise the URL comes from Settings, the same place the app reads it.
 database_url = config.get_main_option("sqlalchemy.url") or Settings().database_url
 
-# shortcut: no models yet, so autogenerate has nothing to compare against. Point this at
-# the models' Base.metadata when the first table lands (#31).
-target_metadata = None
+target_metadata = Base.metadata
 
 
 def run_migrations(connection: Connection) -> None:
