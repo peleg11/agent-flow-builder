@@ -10,7 +10,7 @@ dependencies = [
     "fastapi[standard]>=0.165.0",
     "psycopg[binary]>=3.3.9",
     "pydantic>=2.14.4",
-    "pydantic-settings>=2.16.3",
+    "pydantic-settings>=2.16.4",
     "sqlalchemy[asyncio]>=2.1.9",
 ]
 
