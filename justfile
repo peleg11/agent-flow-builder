@@ -20,7 +20,25 @@ api:
     uv run pytest
 
 [working-directory('apps/web')]
-web:
+web: check-api-types
     pnpm lint
     pnpm typecheck
     pnpm test
+
+generated := justfile_directory() / "apps/web/src/api/generated"
+
+# Regenerate the frontend's API types from the API's Pydantic models. Importing the app builds
+# its schema without starting a server or touching the database. Never edit the output by hand.
+generate-api-types out=generated:
+    cd apps/api && uv run python -c 'import json; from agent_flow_api.main import app; print(json.dumps(app.openapi(), indent=2))' > "{{out}}/openapi.json"
+    cd apps/web && pnpm exec openapi-typescript "{{out}}/openapi.json" -o "{{out}}/schema.ts"
+
+# Fail if the committed API types don't match the API's models. Generates into a temp folder
+# instead of over the committed files, so it never changes the working tree.
+check-api-types:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    fresh="$(mktemp -d)"
+    trap 'rm -rf "$fresh"' EXIT
+    "{{just_executable()}}" generate-api-types "$fresh" > /dev/null
+    diff -ru "{{generated}}" "$fresh" || { echo "API types are stale: run 'just generate-api-types' and commit the result."; exit 1; }

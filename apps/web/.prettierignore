@@ -1,3 +1,4 @@
-# Generated: lockfile by pnpm, dist by vite build
+# Generated: lockfile by pnpm, dist by vite build, API types by `just generate-api-types`
 pnpm-lock.yaml
 dist
+src/api/generated
