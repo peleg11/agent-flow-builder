@@ -5,7 +5,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-  { ignores: ["dist"] },
+  // Generated code: we fix the generator's input, never its output.
+  { ignores: ["dist", "src/api/generated"] },
   js.configs.recommended,
   // strictTypeChecked includes no-explicit-any and the no-unsafe-* rules that stop any from leaking in.
   tseslint.configs.strictTypeChecked,

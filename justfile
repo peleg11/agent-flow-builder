@@ -24,3 +24,9 @@ web:
     pnpm lint
     pnpm typecheck
     pnpm test
+
+# Regenerate the frontend's API types from the API's Pydantic models. Importing the app builds
+# its schema without starting a server or touching the database. Never edit the output by hand.
+generate-api-types:
+    cd apps/api && uv run python -c 'import json; from agent_flow_api.main import app; print(json.dumps(app.openapi(), indent=2))' > ../web/src/api/generated/openapi.json
+    cd apps/web && pnpm exec openapi-typescript src/api/generated/openapi.json -o src/api/generated/schema.ts

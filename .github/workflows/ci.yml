@@ -54,4 +54,17 @@ jobs:
           cache-dependency-path: apps/web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
         working-directory: apps/web
+      # The API is needed to export its OpenAPI schema. A step here, not a new job, so the
+      # required check names stay the same.
+      - uses: astral-sh/setup-uv@v10.4.1
+        with:
+          enable-cache: true
+      - run: uv sync --locked --package agent-flow-api
+      - run: just generate-api-types
+      # Fails when a Pydantic model changed but `just generate-api-types` wasn't run and committed.
+      # `git diff` prints what changed; `git status` also catches a deleted generated file.
+      - name: Fail if the generated API types are stale
+        run: |
+          git diff --exit-code -- apps/web/src/api/generated
+          test -z "$(git status --porcelain -- apps/web/src/api/generated)"
       - run: just web
