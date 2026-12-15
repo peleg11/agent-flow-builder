@@ -26,12 +26,13 @@ A collaborative visual workflow builder for AI pipelines. Users wire nodes (LLM 
 ## Workflow
 
 - Work from a GitHub issue. If the task isn't covered by one, stop and say so.
+- Before changing a folder, read its README, and `docs/adr/README.md` before adding a dependency. Why: READMEs hold rules this file doesn't repeat, such as when a dependency needs an ADR.
 - Never commit to `main`. One branch and one PR per issue.
 - Never commit, push or open a PR without my explicit approval. Show me the diff, then wait for a yes. One approval covers only the action I approved. Why: I review every change before it becomes part of the project's history.
 - One concept per PR, about 300 changed lines or fewer, not counting generated files and lockfiles. If it's growing, split it and open follow-up issues. Why: nobody reviews generated files and lockfiles line by line, so counting them would split PRs for no reason.
 - Stay in scope. Anything extra you notice becomes a new issue, not part of this PR.
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`).
-- Fill in every field of the PR template except "What I learned": leave its placeholder untouched. Why: it records what I learned, in my own words, so only I can write it. "Closes #N" goes in the description.
+- Fill in every field of the PR template. For "What I learned", ask me questions about the PR once the work is done, then write the questions with their correct answers there. Why: the goal is that I understand every line, and answering questions tests that. "Closes #N" goes in the description.
 - Add a dependency only with a one-line justification in the PR. Significant ones need an ADR.
 
 ## Explain the work
@@ -84,7 +85,7 @@ I need to be able to explain every line in this repo. For each PR:
 - `just check` passes locally.
 - Tests added or updated.
 - Docs or ADR updated if a decision changed.
-- PR template complete, including the walkthrough ("What I learned" stays empty for me).
+- PR template complete, including the walkthrough and the "What I learned" Q&A.
 
 <!-- EDIT: add your own rules below. Your personal style, naming conventions, folder habits, review pet peeves. -->
 

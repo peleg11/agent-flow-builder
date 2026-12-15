@@ -22,5 +22,4 @@ Closes #
 
 ## What I learned
 
-<!-- The PR author fills this in by hand. Claude sessions leave it empty. -->
-<!-- Anything new or surprising: a tool, a pattern, a mistake to avoid. -->
+<!-- Questions about this PR, with their correct answers, so the author can check they understand it. Claude asks the author first, then writes them here. -->
