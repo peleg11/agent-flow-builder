@@ -21,3 +21,4 @@ ADRs are not edited after they are accepted, except to fix typos. To change a de
 | [0001](0001-monorepo-layout.md) | Monorepo layout and tooling | Accepted |
 | [0002](0002-persistence.md) | Persistence with Postgres and SQLAlchemy | Accepted |
 | [0003](0003-graph-storage.md) | Store a workflow's graph as one JSONB column | Accepted |
+| [0004](0004-typed-api-client.md) | Generated API types with openapi-fetch | Accepted |

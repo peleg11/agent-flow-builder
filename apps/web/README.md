@@ -31,4 +31,4 @@ Run these from `apps/web`. You need Node.js 22.22+, 24.15+ or 26+ (jsdom's minim
 
 ## API types
 
-The API's Pydantic models are the contract. To update the frontend's types after changing one, run `just generate-api-types` from the repo root (it needs uv as well as pnpm) and commit both generated files. CI regenerates them and fails if the result differs from what is committed.
+The API's Pydantic models are the contract. To update the frontend's types after changing one, run `just generate-api-types` from the repo root (it needs uv as well as pnpm) and commit both generated files. `just web` (and so `just check` and CI) runs `just check-api-types`, which regenerates them into a temp folder and fails if the result differs from what is committed. Why this setup: [ADR-0004](../../docs/adr/0004-typed-api-client.md).

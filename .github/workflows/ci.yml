@@ -10,14 +10,19 @@ permissions:
 
 # Each job runs the matching `just` recipe, so CI and `just check` can't drift apart.
 # Job names are fixed (no matrix) because branch protection refers to them.
+# Steps used by more than one job are written once, at their first use (&name), and
+# reused with *name, so a version bump touches one line.
 jobs:
   engine:
     name: engine
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: extractions/setup-just@v4
-      - uses: astral-sh/setup-uv@v10.4.2
+      - &checkout
+        uses: actions/checkout@v7
+      - &setup-just
+        uses: extractions/setup-just@v4
+      - &setup-uv
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           enable-cache: true
       # Engine only, not the whole workspace: FastAPI and DB libraries must be missing
@@ -29,20 +34,19 @@ jobs:
     name: api
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: extractions/setup-just@v4
-      - uses: astral-sh/setup-uv@v10.4.2
-        with:
-          enable-cache: true
-      - run: uv sync --locked --package agent-flow-api
+      - *checkout
+      - *setup-just
+      - *setup-uv
+      - &sync-api
+        run: uv sync --locked --package agent-flow-api
       - run: just api
 
   web:
     name: web
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: extractions/setup-just@v4
+      - *checkout
+      - *setup-just
       # Reads the pnpm version from `packageManager`. Must run before setup-node's pnpm cache.
       - uses: pnpm/action-setup@v6
         with:
@@ -54,17 +58,8 @@ jobs:
           cache-dependency-path: apps/web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
         working-directory: apps/web
-      # The API is needed to export its OpenAPI schema. A step here, not a new job, so the
-      # required check names stay the same.
-      - uses: astral-sh/setup-uv@v10.4.1
-        with:
-          enable-cache: true
-      - run: uv sync --locked --package agent-flow-api
-      - run: just generate-api-types
-      # Fails when a Pydantic model changed but `just generate-api-types` wasn't run and committed.
-      # `git diff` prints what changed; `git status` also catches a deleted generated file.
-      - name: Fail if the generated API types are stale
-        run: |
-          git diff --exit-code -- apps/web/src/api/generated
-          test -z "$(git status --porcelain -- apps/web/src/api/generated)"
+      # `just web` checks the generated API types, which needs the API to export its OpenAPI
+      # schema. Steps here, not a new job, so the required check names stay the same.
+      - *setup-uv
+      - *sync-api
       - run: just web
