@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 
-# Each job runs the matching `just` recipe, so CI and `just check` can't drift apart.
+# Each job runs the matching `just` recipes, so CI and `just check` can't drift apart.
 # Job names are fixed (no matrix) because branch protection refers to them.
 # Steps used by more than one job are written once, at their first use (&name), and
 # reused with *name, so a version bump touches one line.
@@ -58,6 +58,11 @@ jobs:
           cache-dependency-path: apps/web/pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
         working-directory: apps/web
+      # `just web` checks the generated API types, which needs the API to export its OpenAPI
+      # schema. Steps here, not a new job, so the required check names stay the same.
+      - *setup-uv
+      - *sync-api
+      - run: just web
       # The lockfile pins the Playwright version, and each version needs its own browser build.
       - uses: actions/cache@v6
         with:
@@ -66,8 +71,4 @@ jobs:
       # Skips the download on a cache hit. --with-deps still installs the OS libraries, which aren't cached.
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: apps/web
-      # `just web` checks the generated API types, which needs the API to export its OpenAPI
-      # schema. Steps here, not a new job, so the required check names stay the same.
-      - *setup-uv
-      - *sync-api
-      - run: just web
+      - run: just web-e2e

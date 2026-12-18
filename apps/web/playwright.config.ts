@@ -6,7 +6,8 @@ export default defineConfig({
   testDir: "e2e",
   // A stray test.only would silently skip the rest of the suite in CI.
   forbidOnly: !!process.env.CI,
-  reporter: process.env.CI ? "github" : "list",
+  // In CI, "github" turns failures into annotations on the PR, and "list" prints each test by name.
+  reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: {
     baseURL: `http://localhost:${String(port)}`,
     trace: "retain-on-failure",
