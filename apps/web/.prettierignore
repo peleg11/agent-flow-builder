@@ -1,4 +1,7 @@
-# Generated: lockfile by pnpm, dist by vite build, API types by `just generate-api-types`
+# Generated: lockfile by pnpm, dist by vite build, API types by `just generate-api-types`,
+# reports and failure traces by Playwright
 pnpm-lock.yaml
 dist
 src/api/generated
+playwright-report
+test-results

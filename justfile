@@ -24,6 +24,7 @@ web: check-api-types
     pnpm lint
     pnpm typecheck
     pnpm test
+    pnpm e2e
 
 generated := justfile_directory() / "apps/web/src/api/generated"
 
