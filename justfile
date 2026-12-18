@@ -1,8 +1,8 @@
 # Shared commands for every package. CI runs these same recipes, so a green
 # `just check` locally means the same checks pass on the PR.
 
-# Lint, type check and test all three packages.
-check: engine api web
+# Lint, type check and test all three packages, then run the web app's end-to-end tests.
+check: engine api web web-e2e
 
 # Run from the engine's folder so `uv run` syncs only the engine and its dev tools.
 [working-directory('packages/engine')]
@@ -24,6 +24,11 @@ web: check-api-types
     pnpm lint
     pnpm typecheck
     pnpm test
+
+# Its own recipe so CI shows it as its own step. Needs Chromium: see apps/web/README.md.
+[working-directory('apps/web')]
+web-e2e:
+    pnpm e2e
 
 generated := justfile_directory() / "apps/web/src/api/generated"
 
