@@ -1,0 +1,18 @@
+.editor {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.palette {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-right: 1px solid #ddd;
+}
+
+/* React Flow fills its parent, so the parent needs a real size. */
+.canvas {
+  flex: 1;
+}
