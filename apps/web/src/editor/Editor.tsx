@@ -1,10 +1,19 @@
-import { ReactFlow } from "@xyflow/react";
+import { ReactFlow, ReactFlowProvider } from "@xyflow/react";
 import "@xyflow/react/style.css";
 import "./Editor.css";
 import { Palette } from "./Palette";
 import { useEditor } from "./useEditor";
 
+// The provider lets useEditor move the viewport from outside <ReactFlow>, for the palette.
 export function Editor() {
+  return (
+    <ReactFlowProvider>
+      <EditorLayout />
+    </ReactFlowProvider>
+  );
+}
+
+function EditorLayout() {
   const { nodes, edges, onNodesChange, onEdgesChange, onConnect, addNode } =
     useEditor();
 

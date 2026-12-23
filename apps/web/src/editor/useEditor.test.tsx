@@ -1,12 +1,19 @@
-import { NodeChangeset } from "@xyflow/react";
+import { NodeChangeset, ReactFlowProvider } from "@xyflow/react";
 import { act, renderHook } from "@testing-library/react";
 import { Provider } from "jotai";
-import { expect, test } from "vitest";
-import { useEditor } from "./useEditor";
+import { expect, onTestFinished, test, vi } from "vitest";
+import { isInView, useEditor } from "./useEditor";
 
-// A fresh Jotai Provider per test, so no test sees another's nodes.
+// A fresh Jotai Provider per test, so no test sees another's nodes. useEditor also moves
+// React Flow's viewport, which needs its provider.
 function renderEditor() {
-  return renderHook(() => useEditor(), { wrapper: Provider }).result;
+  return renderHook(() => useEditor(), {
+    wrapper: ({ children }) => (
+      <Provider>
+        <ReactFlowProvider>{children}</ReactFlowProvider>
+      </Provider>
+    ),
+  }).result;
 }
 
 test("adds a node of the chosen kind, labelled for the canvas", () => {
@@ -71,4 +78,38 @@ test("removes a node when React Flow reports its deletion", () => {
   });
 
   expect(editor.current.nodes.map((node) => node.id)).toEqual([kept]);
+});
+
+test("adds a node where crypto.randomUUID is missing, as on a plain-HTTP LAN address", () => {
+  const getRandomValues = crypto.getRandomValues.bind(crypto);
+  vi.stubGlobal("crypto", { getRandomValues });
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  const editor = renderEditor();
+
+  act(() => {
+    editor.current.addNode("llm");
+  });
+
+  expect(editor.current.nodes).toHaveLength(1);
+});
+
+test("a node is in view only if it fits inside the visible canvas", () => {
+  const canvas = [800, 600] as const;
+  const unpanned = { x: 0, y: 0, zoom: 1 };
+
+  expect(isInView({ x: 40, y: 40 }, unpanned, ...canvas)).toBe(true);
+  expect(isInView({ x: 40, y: 580 }, unpanned, ...canvas)).toBe(false);
+  // Panned 500px up: the canvas now shows flow y 500 to 1100.
+  expect(
+    isInView({ x: 40, y: 580 }, { x: 0, y: -500, zoom: 1 }, ...canvas),
+  ).toBe(true);
+  expect(
+    isInView({ x: 40, y: 40 }, { x: 0, y: -500, zoom: 1 }, ...canvas),
+  ).toBe(false);
+  // Zoomed out to half: the same canvas shows twice as much of the flow.
+  expect(
+    isInView({ x: 40, y: 1100 }, { x: 0, y: 0, zoom: 0.5 }, ...canvas),
+  ).toBe(true);
 });

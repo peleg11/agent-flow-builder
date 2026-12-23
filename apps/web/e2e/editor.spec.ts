@@ -22,6 +22,21 @@ test("build a graph: add two nodes, connect them, delete one", async ({
 
   await expect(llm).toHaveCount(0);
   await expect(transform).toBeVisible();
-  // React Flow removes a deleted node's edges too, so nothing points at a missing node.
+  // Only checks the screen. Editor.test.tsx checks the edge also leaves the editor state.
   await expect(edges).toHaveCount(0);
+});
+
+test("a new node is brought into view, even below the visible canvas", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const addBranch = page.getByRole("button", { name: "Add Branch" });
+  // Each node goes 100px below the last, so the ninth would start below a 720px window.
+  for (let added = 0; added < 9; added++) {
+    await addBranch.click();
+  }
+
+  await expect(
+    page.getByRole("group", { name: "Branch" }).last(),
+  ).toBeInViewport();
 });
