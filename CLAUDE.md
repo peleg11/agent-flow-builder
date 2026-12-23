@@ -40,6 +40,7 @@ A collaborative visual workflow builder for AI pipelines. Users wire nodes (LLM 
 I need to be able to explain every line in this repo. For each PR:
 
 - End with a short walkthrough: what each changed file does, why this approach, and what the alternatives were.
+- Show the data flow the PR changes as a Mermaid diagram in the PR's "Data flow" section, or write "No data flow change". Why: a diagram helps me understand the change at a glance, before I read the code.
 - Name trade-offs and uncertainties plainly instead of guessing or hiding them.
 - Prefer the simple, boring approach and say why when you pick it.
 
