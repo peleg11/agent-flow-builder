@@ -3,6 +3,7 @@ import { createStore, Provider } from "jotai";
 import { expect, test } from "vitest";
 import { edgesAtom, nodesAtom } from "./atoms";
 import { Editor } from "./Editor";
+import { emptyConfigs } from "./nodeKinds";
 
 // Only a rendered Editor can catch this: it depends on Editor passing onEdgesChange to React
 // Flow. The e2e test can't, because React Flow draws nothing for an edge whose node is gone.
@@ -12,13 +13,13 @@ test("deleting a node removes its edges from the editor state", async () => {
     {
       id: "a",
       position: { x: 0, y: 0 },
-      data: { kind: "llm", label: "LLM call" },
+      data: { label: "LLM call", config: emptyConfigs.llm },
       selected: true,
     },
     {
       id: "b",
       position: { x: 0, y: 100 },
-      data: { kind: "transform", label: "Transform" },
+      data: { label: "Transform", config: emptyConfigs.transform },
     },
   ]);
   store.set(edgesAtom, [{ id: "a-b", source: "a", target: "b" }]);

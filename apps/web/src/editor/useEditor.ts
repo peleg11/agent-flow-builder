@@ -10,7 +10,12 @@ import {
 } from "@xyflow/react";
 import { useAtom, useStore } from "jotai";
 import { edgesAtom, nodesAtom, type EditorNode } from "./atoms";
-import { nodeKindLabels, type NodeKind } from "./nodeKinds";
+import {
+  emptyConfigs,
+  nodeKindLabels,
+  type NodeConfig,
+  type NodeKind,
+} from "./nodeKinds";
 
 const nodeSpacing = 100;
 // React Flow's default node size, before it measures one.
@@ -51,7 +56,7 @@ export function useEditor() {
       {
         id,
         position,
-        data: { kind, label: nodeKindLabels[kind] },
+        data: { label: nodeKindLabels[kind], config: emptyConfigs[kind] },
         // Screen readers announce a node by this name; React Flow doesn't use the label for it.
         ariaLabel: nodeKindLabels[kind],
       },
@@ -70,7 +75,28 @@ export function useEditor() {
     }
   };
 
-  return { nodes, edges, onNodesChange, onEdgesChange, onConnect, addNode };
+  const updateConfig = (id: string, config: NodeConfig) => {
+    setNodes((current) =>
+      current.map((node) =>
+        node.id === id ? { ...node, data: { ...node.data, config } } : node,
+      ),
+    );
+  };
+
+  // Only one node at a time: with several selected, which one the form edits would be a guess.
+  const selected = nodes.filter((node) => node.selected);
+  const selectedNode = selected.length === 1 ? selected[0] : undefined;
+
+  return {
+    nodes,
+    edges,
+    selectedNode,
+    onNodesChange,
+    onEdgesChange,
+    onConnect,
+    addNode,
+    updateConfig,
+  };
 }
 
 /** Whether a node at this flow position fits inside the visible canvas. */

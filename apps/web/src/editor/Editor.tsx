@@ -1,6 +1,7 @@
 import { ReactFlow, ReactFlowProvider } from "@xyflow/react";
 import "@xyflow/react/style.css";
 import "./Editor.css";
+import { ConfigPanel } from "./ConfigPanel";
 import { Palette } from "./Palette";
 import { useEditor } from "./useEditor";
 
@@ -14,8 +15,16 @@ export function Editor() {
 }
 
 function EditorLayout() {
-  const { nodes, edges, onNodesChange, onEdgesChange, onConnect, addNode } =
-    useEditor();
+  const {
+    nodes,
+    edges,
+    selectedNode,
+    onNodesChange,
+    onEdgesChange,
+    onConnect,
+    addNode,
+    updateConfig,
+  } = useEditor();
 
   return (
     <div className="editor">
@@ -31,6 +40,7 @@ function EditorLayout() {
           onConnect={onConnect}
         />
       </div>
+      <ConfigPanel node={selectedNode} onChange={updateConfig} />
     </div>
   );
 }
