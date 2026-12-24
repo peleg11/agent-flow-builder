@@ -1,6 +1,6 @@
 # agent-flow-web
 
-The React frontend for agent-flow-builder. It holds the canvas where you add nodes and wire them together. Nothing is saved yet.
+The React frontend for agent-flow-builder. It holds the canvas where you add nodes, wire them together and edit each node's config in a side panel. Nothing is saved yet.
 
 ## Layout
 
@@ -9,7 +9,7 @@ The React frontend for agent-flow-builder. It holds the canvas where you add nod
 | `index.html`           | The page Vite serves. It loads `src/main.tsx`.                                                                                   |
 | `src/main.tsx`         | Mounts `<App />` into `#root`, inside React's `StrictMode`.                                                                      |
 | `src/App.tsx`          | The root component: the page heading and the editor.                                                                             |
-| `src/editor/`          | The canvas editor (React Flow). Nodes and edges live in Jotai atoms (`atoms.ts`); `useEditor.ts` holds every way to change them. |
+| `src/editor/`          | The canvas editor (React Flow). Nodes, with their configs, and edges live in Jotai atoms; `useEditor.ts` holds each way to edit. |
 | `src/App.test.tsx`     | Checks the heading renders, using Vitest and Testing Library.                                                                    |
 | `src/test-setup.ts`    | Runs before the unit tests. Stubs `ResizeObserver`, which jsdom lacks and React Flow needs.                                      |
 | `src/api/client.ts`    | `api`, the typed fetch client (openapi-fetch). Paths, bodies and responses are typed from the generated schema.                  |

@@ -1,3 +1,5 @@
+/* TODO(#74): replace these hardcoded sizes and colours with the design tokens. */
+
 .editor {
   display: flex;
   flex: 1;
@@ -15,4 +17,34 @@
 /* React Flow fills its parent, so the parent needs a real size. */
 .canvas {
   flex: 1;
+}
+
+.config-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 280px;
+  padding: 16px;
+  border-left: 1px solid #ddd;
+  overflow-y: auto;
+}
+
+.config-panel h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.config-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.config-panel textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.field-error {
+  color: #b91c1c;
 }

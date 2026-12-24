@@ -16,7 +16,7 @@ function renderEditor() {
   }).result;
 }
 
-test("adds a node of the chosen kind, labelled for the canvas", () => {
+test("adds a node of the chosen kind, labelled for the canvas, with an empty config", () => {
   const editor = renderEditor();
 
   act(() => {
@@ -25,8 +25,8 @@ test("adds a node of the chosen kind, labelled for the canvas", () => {
 
   expect(editor.current.nodes).toHaveLength(1);
   expect(editor.current.nodes[0]?.data).toEqual({
-    kind: "llm",
     label: "LLM call",
+    config: { type: "llm", model: "", prompt: "" },
   });
 });
 
@@ -78,6 +78,51 @@ test("removes a node when React Flow reports its deletion", () => {
   });
 
   expect(editor.current.nodes.map((node) => node.id)).toEqual([kept]);
+});
+
+test("updates only the given node's config", () => {
+  const editor = renderEditor();
+  act(() => {
+    editor.current.addNode("llm");
+    editor.current.addNode("llm");
+  });
+  const edited = editor.current.nodes[0]?.id;
+
+  act(() => {
+    editor.current.updateConfig(edited ?? "", {
+      type: "llm",
+      model: "claude-opus-5-5",
+      prompt: "",
+    });
+  });
+
+  const configs = editor.current.nodes.map((node) => node.data.config);
+  expect(configs).toEqual([
+    { type: "llm", model: "claude-opus-5-5", prompt: "" },
+    { type: "llm", model: "", prompt: "" },
+  ]);
+});
+
+test("has a selected node only while exactly one node is selected", () => {
+  const editor = renderEditor();
+  act(() => {
+    editor.current.addNode("llm");
+    editor.current.addNode("branch");
+  });
+  const [first, second] = editor.current.nodes.map((node) => node.id);
+  const select = (id: string | undefined) => {
+    act(() => {
+      editor.current.onNodesChange(
+        new NodeChangeset([{ type: "select", id: id ?? "", selected: true }]),
+      );
+    });
+  };
+
+  expect(editor.current.selectedNode).toBeUndefined();
+  select(first);
+  expect(editor.current.selectedNode?.id).toBe(first);
+  select(second);
+  expect(editor.current.selectedNode).toBeUndefined();
 });
 
 test("adds a node where crypto.randomUUID is missing, as on a plain-HTTP LAN address", () => {
