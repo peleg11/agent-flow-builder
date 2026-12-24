@@ -65,6 +65,14 @@ I need to be able to explain every line in this repo. For each PR:
 - Small components. Logic goes in hooks, state goes in Jotai atoms next to the feature that uses them.
 - Parse and validate user input and data from outside services. Responses from our own API are trusted through the generated types. Why: FastAPI already validates every response against its Pydantic model, and CI fails if the generated types are stale.
 
+## React
+
+- One component per file, written as an arrow function: `const Name = (props: NameProps) => { ... }`. No `switch` that renders JSX; pick per-type components from a typed map instead. Why: each file stays small and is found by its name, and one way of writing components makes them all read alike.
+- Order a component's body: state, derived state, callbacks, effects, everything else, then the returned TSX. Why: every component reads the same way, top to bottom.
+- Keep inline functions and ternaries out of the returned TSX where you can: name callbacks and derived values above it, and split conditional rendering into components. Why: the TSX shows the structure, and each piece of logic gets a name.
+- Shared types live in a `*.types.ts` file next to the feature, not in `atoms.ts` or a hook. A component's own props type stays in its file. Why: types are easy to find, and each file holds one kind of thing.
+- CSS uses the design tokens, not hardcoded pixels or colours. Until #74 adds the tokens, mark hardcoded values `TODO(#74)`. Why: one design system keeps the UI consistent, and a change to it happens in one place.
+
 ## Testing
 
 - Test behavior, not implementation details.
@@ -77,6 +85,7 @@ I need to be able to explain every line in this repo. For each PR:
 ## Clean code
 
 - Comments explain why, not what. Delete dead code instead of commenting it out.
+- Don't comment language or React fundamentals, such as what `key` does. Why: comments are for explaining this code, and a reader is expected to know the tools.
 - No `TODO` without an issue number.
 - No secrets in the repo. Config comes from environment variables, with a documented `.env.example`.
 - Prefer deleting code over adding it.
