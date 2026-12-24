@@ -1,11 +1,4 @@
-import type { components } from "../api/generated/schema";
-
-type McpArguments = NonNullable<
-  components["schemas"]["McpConfig"]["arguments"]
->;
-
-export type ParsedArguments =
-  { ok: true; value: McpArguments } | { ok: false; error: string };
+import type { McpArguments, ParsedArguments } from "./configPanel.types";
 
 /** Parses the MCP tool arguments the user typed, which must be a JSON object. */
 export function parseArguments(text: string): ParsedArguments {

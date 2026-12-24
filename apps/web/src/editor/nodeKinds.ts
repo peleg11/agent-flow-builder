@@ -1,10 +1,4 @@
-import type { components } from "../api/generated/schema";
-
-/** A node's config, as the API contract defines it: one shape per node type. */
-export type NodeConfig = components["schemas"]["WorkflowNode"]["config"];
-
-// Taken from the API contract, so a fifth node type is a type error in the maps below.
-export type NodeKind = NodeConfig["type"];
+import type { NodeConfig, NodeKind } from "./editor.types";
 
 export const nodeKindLabels: Record<NodeKind, string> = {
   llm: "LLM call",

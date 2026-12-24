@@ -9,13 +9,9 @@ import {
   type XYPosition,
 } from "@xyflow/react";
 import { useAtom, useStore } from "jotai";
-import { edgesAtom, nodesAtom, type EditorNode } from "./atoms";
-import {
-  emptyConfigs,
-  nodeKindLabels,
-  type NodeConfig,
-  type NodeKind,
-} from "./nodeKinds";
+import { edgesAtom, nodesAtom } from "./atoms";
+import type { EditorNode, NodeConfig, NodeKind } from "./editor.types";
+import { emptyConfigs, nodeKindLabels } from "./nodeKinds";
 
 const nodeSpacing = 100;
 // React Flow's default node size, before it measures one.

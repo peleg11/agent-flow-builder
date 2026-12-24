@@ -1,4 +1,5 @@
-import { nodeKindLabels, type NodeKind } from "./nodeKinds";
+import type { NodeKind } from "./editor.types";
+import { nodeKindLabels } from "./nodeKinds";
 
 // Object.entries types its keys as string; the Record type guarantees they are NodeKinds.
 const kinds = Object.entries(nodeKindLabels) as [NodeKind, string][];

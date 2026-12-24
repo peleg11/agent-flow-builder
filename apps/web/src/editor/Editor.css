@@ -1,3 +1,5 @@
+/* TODO(#74): replace these hardcoded sizes and colours with the design tokens. */
+
 .editor {
   display: flex;
   flex: 1;
