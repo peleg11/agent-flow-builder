@@ -1,0 +1,33 @@
+.node {
+  display: flex;
+  flex-direction: column;
+  height: var(--node-height);
+  /* Keeps the text clear of the jacks, which reach in from both sides. */
+  padding: var(--space-4) calc(var(--jack-size) - var(--space-1)) var(--space-3);
+  border-radius: var(--radius-module);
+  background: var(--color-module);
+  box-shadow: var(--shadow-module);
+  color: var(--color-ink);
+  font-size: var(--text-small);
+  text-align: left;
+}
+
+/* React Flow puts `selected` on the element it wraps around this one. */
+:global(.selected) > .node {
+  outline: var(--line-state) solid var(--color-ink);
+  outline-offset: var(--line-state);
+}
+
+.name {
+  margin-top: var(--space-3);
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+  line-height: 1.25;
+}
+
+.summary {
+  overflow: hidden;
+  color: var(--color-ink-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

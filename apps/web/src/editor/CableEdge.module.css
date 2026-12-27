@@ -1,0 +1,36 @@
+.shadow,
+.casing {
+  fill: none;
+  stroke: var(--color-ink);
+}
+
+/* React Flow lifts the cables of a selected node over the jacks. Round ends then look plugged in. */
+.casing,
+.cable {
+  stroke-linecap: round;
+}
+
+.shadow {
+  stroke-opacity: 0.2;
+  stroke-width: var(--cable-width);
+  transform: translateY(var(--cable-drop));
+}
+
+/* The dark edge keeps a yellow cable visible on the light bench. */
+.casing {
+  stroke-width: var(--cable-casing-width);
+}
+
+:global(.react-flow__edge.selected) .casing,
+:global(.react-flow__edge:focus-visible) .casing {
+  stroke-width: var(--cable-casing-width-selected);
+}
+
+:global(.react-flow__edge:focus-visible) .casing {
+  stroke: var(--color-focus);
+}
+
+.cable {
+  stroke: var(--kind-color);
+  stroke-width: var(--cable-width);
+}

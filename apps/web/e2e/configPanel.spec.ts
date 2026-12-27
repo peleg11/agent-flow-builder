@@ -22,6 +22,10 @@ test("an edited config is still there after selecting another node and coming ba
 
   await llm.click();
   await expect(panel.getByLabel("Prompt")).toHaveValue("Summarise this");
+
+  await expect(page.getByRole("group", { name: "Transform" })).toContainText(
+    "input.upper()",
+  );
 });
 
 test("MCP arguments must be a JSON object", async ({ page }) => {

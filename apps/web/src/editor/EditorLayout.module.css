@@ -1,0 +1,45 @@
+.editor,
+.canvas {
+  height: 100%;
+}
+
+.canvas {
+  --xy-background-color: var(--color-bench);
+  --xy-connectionline-stroke: var(--color-ink);
+  --xy-connectionline-stroke-width: var(--cable-width);
+  --xy-handle-background-color: var(--color-ink);
+  --xy-attribution-background-color: transparent;
+
+  /* FlowNode draws the node, so React Flow's own box around it has to disappear. */
+  --xy-node-background-color: transparent;
+  --xy-node-border: none;
+  --xy-node-boxshadow-hover: none;
+  --xy-node-boxshadow-selected: none;
+}
+
+.canvas :global(.react-flow__node) {
+  width: var(--node-width);
+  padding: 0;
+  border-radius: var(--radius-module);
+}
+
+/* Far enough out to stay clear of the ring around a selected node. */
+.canvas :global(.react-flow__node:focus-visible) {
+  outline-offset: calc(var(--line-state) * 3);
+}
+
+.canvas :global(.react-flow__handle) {
+  width: var(--jack-size);
+  height: var(--jack-size);
+  border: var(--jack-ring) solid var(--color-edge-dark);
+}
+
+/* React Flow's own grey is too light for WCAG AA on this background. */
+.canvas :global(.react-flow__attribution a) {
+  color: var(--color-ink-muted);
+}
+
+/* An outline would be a box around the whole curve. CableEdge colours the cable's casing instead. */
+.canvas :global(.react-flow__edge:focus-visible) {
+  outline: none;
+}

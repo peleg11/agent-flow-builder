@@ -1,0 +1,57 @@
+/* Every shared design value. Why the app looks like this: docs/adr/0006-editor-look.md. */
+:root {
+  --color-bench: #cfd4d3;
+  --color-module: #f3f4f1;
+  --color-field: #e3e7e5;
+  --color-edge-light: #ffffff;
+  --color-edge-dark: #a3aaa8;
+  --color-ink: #1d2224;
+  --color-ink-muted: #4c5557;
+  --color-control-border: #6f7977;
+  --color-danger: #a3261a;
+  --color-focus: #1247b8;
+
+  /* One colour per node kind, for its light and for the cables that leave it. */
+  --color-llm: #e2532f;
+  --color-mcp: #1f7fa8;
+  --color-branch: #e5a50a;
+  --color-transform: #3d8b5f;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+
+  --font-body: "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+  --text-small: 0.875rem;
+  --text-body: 1rem;
+  --text-title: 1.25rem;
+  --weight-strong: 700;
+  --weight-heavy: 800;
+
+  --radius-control: 0.25rem;
+  --radius-module: 0.5rem;
+  --line-thin: 1px;
+  --line-state: 3px;
+  --duration-quick: 140ms;
+
+  /* A module is a slab: a lit top edge, a visible thickness, then its shadow on the bench. */
+  --shadow-key:
+    inset 0 1px 0 var(--color-edge-light), 0 3px 0 var(--color-edge-dark);
+  --shadow-module: var(--shadow-key), 0 14px 22px -10px rgb(30 40 40 / 45%);
+
+  /* Pixels, because React Flow measures the canvas in pixels. useEditor.ts repeats the node size
+     and the room that the palette and the config panel take. */
+  --node-width: 214px;
+  --node-height: 148px;
+  --palette-width: 176px;
+  --panel-width: 330px;
+  --jack-size: 26px;
+  --jack-ring: 6px;
+  --key-travel: 2px;
+  --cable-width: 8px;
+  --cable-casing-width: 11px;
+  --cable-casing-width-selected: 16px;
+  --cable-drop: 9px;
+}

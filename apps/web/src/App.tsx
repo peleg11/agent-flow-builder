@@ -1,11 +1,9 @@
-import "./App.css";
+import styles from "./App.module.css";
 import { Editor } from "./editor/Editor";
 
-export function App() {
-  return (
-    <main className="app">
-      <h1>Agent Flow Builder</h1>
-      <Editor />
-    </main>
-  );
-}
+export const App = () => (
+  <main className={styles.app}>
+    <h1 className={styles.title}>Agent Flow Builder</h1>
+    <Editor />
+  </main>
+);

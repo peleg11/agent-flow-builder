@@ -9,23 +9,40 @@ import {
   type XYPosition,
 } from "@xyflow/react";
 import { useAtom, useStore } from "jotai";
+import type { FocusEvent } from "react";
 import { edgesAtom, nodesAtom } from "./atoms";
 import type { EditorNode, NodeConfig, NodeKind } from "./editor.types";
 import { emptyConfigs, nodeKindLabels } from "./nodeKinds";
 
-const nodeSpacing = 100;
-// React Flow's default node size, before it measures one.
-const nodeWidth = 150;
-const nodeHeight = 40;
-// Keeps the first node's top handle clear of the canvas edge.
+// The same sizes as in tokens.css. The palette and the config panel float over the canvas, so
+// their room (width plus margins) is not free for nodes.
+const nodeWidth = 214;
+const nodeHeight = 148;
+const paletteRoom = 224;
+const panelRoom = 370;
+const nodeSpacing = 300;
+const firstNodeX = 240;
 const canvasMargin = 40;
+const slideDuration = 200;
+
+// Large screens start zoomed in, so the first nodes don't look lost on them.
+const largeScreenWidth = 1720;
+const maxStartZoom = 1.45;
+export const defaultViewport: Viewport = {
+  x: 0,
+  y: 0,
+  zoom: Math.min(
+    maxStartZoom,
+    Math.max(1, window.innerWidth / largeScreenWidth),
+  ),
+};
 
 /** The canvas's nodes and edges, and every way to change them. */
-export function useEditor() {
+export const useEditor = () => {
   const [nodes, setNodes] = useAtom(nodesAtom);
   const [edges, setEdges] = useAtom(edgesAtom);
   const store = useStore();
-  const { fitView, getViewport } = useReactFlow();
+  const { getViewport, setViewport } = useReactFlow();
   const canvasWidth = useViewportStore((state) => state.width);
   const canvasHeight = useViewportStore((state) => state.height);
 
@@ -40,13 +57,32 @@ export function useEditor() {
     setEdges((current) => addEdge(connection, current));
   };
 
+  const slideTo = (position: XYPosition) => {
+    void setViewport(
+      viewportShowing(position, getViewport(), canvasWidth, canvasHeight),
+      {
+        duration: prefersReducedMotion() ? 0 : slideDuration,
+        // The default slide dips the zoom, and an add during the slide would keep the dip.
+        interpolate: "linear",
+      },
+    );
+  };
+
+  // Keyboard focus only: a clicked node is already in view, and moving it would spoil a drag.
+  const onFocus = ({ target }: FocusEvent<HTMLElement>) => {
+    const focused = nodes.find((node) => node.id === target.dataset.id);
+    if (focused && target.matches(":focus-visible")) {
+      slideTo(focused.position);
+    }
+  };
+
   const addNode = (kind: NodeKind) => {
     const id = newNodeId();
-    // The store, not `nodes`, so two adds before a re-render still stack.
-    const position = {
-      x: canvasMargin,
-      y: belowLowestNode(store.get(nodesAtom)),
-    };
+    const position = nextNodePosition(
+      // The store, not `nodes`, so two adds before a re-render still line up.
+      store.get(nodesAtom),
+      canvasHeight / getViewport().zoom,
+    );
     setNodes((current) => [
       ...current,
       {
@@ -58,17 +94,7 @@ export function useEditor() {
       },
     ]);
     // Otherwise a node added outside the visible canvas looks like the click did nothing.
-    // Pans only then, at the current zoom, so the canvas doesn't jump on every add.
-    const viewport = getViewport();
-    if (!isInView(position, viewport, canvasWidth, canvasHeight)) {
-      const { zoom } = viewport;
-      void fitView({
-        nodes: [{ id }],
-        minZoom: zoom,
-        maxZoom: zoom,
-        duration: 200,
-      });
-    }
+    slideTo(position);
   };
 
   const updateConfig = (id: string, config: NodeConfig) => {
@@ -90,41 +116,76 @@ export function useEditor() {
     onNodesChange,
     onEdgesChange,
     onConnect,
+    onFocus,
     addNode,
     updateConfig,
   };
-}
+};
 
-/** Whether a node at this flow position fits inside the visible canvas. */
-export function isInView(
+/**
+ * The viewport, moved only as far as it takes to show a node at this flow position between the
+ * palette and the config panel. It doesn't move at all if the node already fits there.
+ */
+export const viewportShowing = (
   position: XYPosition,
   { x, y, zoom }: Viewport,
   canvasWidth: number,
   canvasHeight: number,
-): boolean {
-  // The viewport's x and y are where the flow's origin sits on screen, so flip and scale them.
-  const left = -x / zoom;
-  const top = -y / zoom;
-  return (
-    position.x >= left &&
-    position.y >= top &&
-    position.x + nodeWidth <= left + canvasWidth / zoom &&
-    position.y + nodeHeight <= top + canvasHeight / zoom
-  );
-}
+): Viewport => {
+  return {
+    x: offsetShowing(position.x, nodeWidth, x, zoom, [
+      paletteRoom,
+      canvasWidth - panelRoom,
+    ]),
+    y: offsetShowing(position.y, nodeHeight, y, zoom, [
+      canvasMargin,
+      canvasHeight - canvasMargin,
+    ]),
+    zoom,
+  };
+};
+
+// The same for one axis: `offset` is the viewport's x or y, and `min` and `max` are on screen.
+const offsetShowing = (
+  position: number,
+  size: number,
+  offset: number,
+  zoom: number,
+  [min, max]: [number, number],
+): number => {
+  const latest = max - (position + size) * zoom;
+  const earliest = min - position * zoom;
+  // When the node doesn't fit, its start matters more than its end.
+  return Math.max(earliest, Math.min(latest, offset));
+};
+
+// The reduced-motion rule in global.css can't reach this slide, because React Flow runs it in
+// JavaScript.
+const prefersReducedMotion = (): boolean =>
+  matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // crypto.randomUUID exists only on HTTPS and localhost. getRandomValues works on any origin,
 // such as the dev server opened from a phone over the LAN.
-function newNodeId(): string {
+const newNodeId = (): string => {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
-}
+};
 
-// Each new node goes under the others, so it never lands on top of one, even after deletions.
-function belowLowestNode(nodes: EditorNode[]): number {
-  return nodes.reduce(
-    (lowest, node) => Math.max(lowest, node.position.y + nodeSpacing),
-    canvasMargin,
+// Workflows read left to right: a new node goes to the right of the last one, so it never lands
+// on top of another. The first one starts halfway down the canvas.
+const nextNodePosition = (
+  nodes: EditorNode[],
+  visibleHeight: number,
+): XYPosition => {
+  const [first, ...rest] = nodes;
+  if (first === undefined) {
+    return { x: firstNodeX, y: (visibleHeight - nodeHeight) / 2 };
+  }
+  const last = rest.reduce(
+    (rightmost, node) =>
+      node.position.x > rightmost.position.x ? node : rightmost,
+    first,
   );
-}
+  return { x: last.position.x + nodeSpacing, y: last.position.y };
+};

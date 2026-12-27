@@ -1,3 +1,5 @@
+import styles from "./FieldError.module.css";
+
 type FieldErrorProps = {
   id: string;
   message: string | undefined;
@@ -9,7 +11,7 @@ export const FieldError = ({ id, message }: FieldErrorProps) => {
   }
 
   return (
-    <span id={id} className="field-error">
+    <span id={id} className={styles.error}>
       {message}
     </span>
   );

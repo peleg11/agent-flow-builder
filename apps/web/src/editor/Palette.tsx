@@ -1,23 +1,29 @@
-import type { NodeKind } from "./editor.types";
-import { nodeKindLabels } from "./nodeKinds";
+import { NodeKind } from "./editor.types";
+import styles from "./Palette.module.css";
+import { PaletteButton } from "./PaletteButton";
 
-// Object.entries types its keys as string; the Record type guarantees they are NodeKinds.
-const kinds = Object.entries(nodeKindLabels) as [NodeKind, string][];
+type PaletteProps = {
+  isEmpty: boolean;
+  onAdd: (kind: NodeKind) => void;
+};
 
-export function Palette({ onAdd }: { onAdd: (kind: NodeKind) => void }) {
+const kinds = Object.values(NodeKind);
+
+/**
+ * Fills the empty canvas as a start screen, then moves aside once there is a node. It is one
+ * component in two layouts, so keyboard focus stays on the button that added the first node.
+ */
+export const Palette = ({ isEmpty, onAdd }: PaletteProps) => {
+  const layout = isEmpty ? styles.start : styles.dock;
+
   return (
-    <section className="palette" aria-label="Node palette">
-      {kinds.map(([kind, label]) => (
-        <button
-          key={kind}
-          type="button"
-          onClick={() => {
-            onAdd(kind);
-          }}
-        >
-          Add {label}
-        </button>
-      ))}
+    <section className={layout} aria-label="Node palette">
+      <h2 className={styles.question}>What happens first?</h2>
+      <div className={styles.buttons}>
+        {kinds.map((kind) => (
+          <PaletteButton key={kind} kind={kind} onAdd={onAdd} />
+        ))}
+      </div>
     </section>
   );
-}
+};

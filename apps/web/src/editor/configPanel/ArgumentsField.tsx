@@ -1,5 +1,6 @@
 import { type ChangeEvent, useId, useState } from "react";
 import type { McpArguments } from "./configPanel.types";
+import styles from "./Field.module.css";
 import { FieldError } from "./FieldError";
 import { parseArguments } from "./parseArguments";
 
@@ -35,7 +36,7 @@ export const ArgumentsField = ({ initial, onChange }: ArgumentsFieldProps) => {
   };
 
   return (
-    <label>
+    <label className={styles.field}>
       Arguments (JSON)
       <textarea
         value={text}
