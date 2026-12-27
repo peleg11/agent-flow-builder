@@ -10,6 +10,7 @@ The React frontend for agent-flow-builder. It holds the canvas where you add nod
 | `src/main.tsx`         | Mounts `<App />` into `#root`, inside React's `StrictMode`.                                                                      |
 | `src/App.tsx`          | The root component: the page heading and the editor.                                                                             |
 | `src/editor/`          | The canvas editor (React Flow). Nodes, with their configs, and edges live in Jotai atoms; `useEditor.ts` holds each way to edit. |
+| `src/styles/`          | `tokens.css` holds every shared design value; `global.css` is the reset and the keyboard focus ring.                             |
 | `src/App.test.tsx`     | Checks the heading renders, using Vitest and Testing Library.                                                                    |
 | `src/test-setup.ts`    | Runs before the unit tests. Stubs `ResizeObserver`, which jsdom lacks and React Flow needs.                                      |
 | `src/api/client.ts`    | `api`, the typed fetch client (openapi-fetch). Paths, bodies and responses are typed from the generated schema.                  |
@@ -33,6 +34,15 @@ Run these from `apps/web`. You need Node.js 22.22+, 24.15+ or 26+ (jsdom's minim
 | `pnpm test`      | Run the unit tests once                                |
 | `pnpm e2e`       | Run the Playwright tests in Chromium                   |
 | `pnpm build`     | Type check, then build into `dist/`                    |
+
+## Styling
+
+[ADR-0005](../../docs/adr/0005-styling.md) records the approach and the look. In short:
+
+- Each component's styles are in a `*.module.css` file next to it. Vite scopes the class names, so they can't clash.
+- Colours, spacing, type and sizes come from the custom properties in `src/styles/tokens.css`. Need a new value? Add a token.
+- React Flow is themed in `EditorLayout.module.css`, through its `--xy-*` variables. Its own class names need `:global(...)` there.
+- A new node kind needs a [Phosphor](https://phosphoricons.com) icon in `NodeFace.tsx`, a class in `nodeKinds.module.css` and a colour in the tokens. TypeScript points out the icon, but not the class or the colour.
 
 ## API types
 

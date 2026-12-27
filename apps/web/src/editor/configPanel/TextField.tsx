@@ -1,4 +1,5 @@
 import type { ChangeEvent } from "react";
+import styles from "./Field.module.css";
 
 type TextFieldProps = {
   label: string;
@@ -22,7 +23,7 @@ export const TextField = ({
   };
 
   return (
-    <label>
+    <label className={styles.field}>
       {label}
       <Input value={value} onChange={handleChange} />
     </label>

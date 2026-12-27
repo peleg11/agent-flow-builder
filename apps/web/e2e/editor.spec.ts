@@ -26,12 +26,12 @@ test("build a graph: add two nodes, connect them, delete one", async ({
   await expect(edges).toHaveCount(0);
 });
 
-test("a new node is brought into view, even below the visible canvas", async ({
+test("a new node is brought into view, even past the edge of the canvas", async ({
   page,
 }) => {
   await page.goto("/");
   const addBranch = page.getByRole("button", { name: "Add Branch" });
-  // Each node goes 100px below the last, so the ninth would start below a 720px window.
+  // Each node goes 300px to the right of the last, so the ninth would start far off screen.
   for (let added = 0; added < 9; added++) {
     await addBranch.click();
   }

@@ -18,6 +18,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@phosphor-icons/react": "^2.1.10",
     "@xyflow/react": "^13.1.0",
     "jotai": "^3.1.0",
     "openapi-fetch": "^0.17.0",

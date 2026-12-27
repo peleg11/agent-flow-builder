@@ -1,0 +1,35 @@
+/* Shared by TextField and ArgumentsField, which look the same but hold different state. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-weight: var(--weight-strong);
+}
+
+.field input,
+.field textarea {
+  padding: var(--space-3);
+  border: var(--line-thin) solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-field);
+  font-weight: normal;
+}
+
+.field textarea {
+  min-height: 7em;
+  resize: vertical;
+}
+
+/* Browsers show focus on a text field after a click too, so it gets a quieter style than the blue
+   keyboard ring in global.css. */
+.field :focus-visible {
+  border-color: var(--color-ink);
+  outline: var(--line-thin) solid var(--color-ink);
+  outline-offset: 0;
+  background: var(--color-module);
+}
+
+.field [aria-invalid="true"] {
+  border-color: var(--color-danger);
+  outline-color: var(--color-danger);
+}

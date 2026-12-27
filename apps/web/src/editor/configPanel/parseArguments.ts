@@ -1,7 +1,7 @@
 import type { McpArguments, ParsedArguments } from "./configPanel.types";
 
 /** Parses the MCP tool arguments the user typed, which must be a JSON object. */
-export function parseArguments(text: string): ParsedArguments {
+export const parseArguments = (text: string): ParsedArguments => {
   // A cleared field means "no arguments", not a mistake.
   if (text.trim() === "") {
     return { ok: true, value: {} };
@@ -20,4 +20,4 @@ export function parseArguments(text: string): ParsedArguments {
   }
   // JSON.parse only makes JSON values, and the checks above leave only an object of them.
   return { ok: true, value: value as McpArguments };
-}
+};

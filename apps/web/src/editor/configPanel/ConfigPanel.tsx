@@ -1,6 +1,6 @@
 import type { EditorNode, NodeConfig } from "../editor.types";
+import styles from "./ConfigPanel.module.css";
 import { NodeConfigForm } from "./NodeConfigForm";
-import { NoNodeSelected } from "./NoNodeSelected";
 
 type ConfigPanelProps = {
   node: EditorNode | undefined;
@@ -8,15 +8,13 @@ type ConfigPanelProps = {
 };
 
 export const ConfigPanel = ({ node, onChange }: ConfigPanelProps) => {
-  const content = node ? (
-    <NodeConfigForm key={node.id} node={node} onChange={onChange} />
-  ) : (
-    <NoNodeSelected />
-  );
+  if (node === undefined) {
+    return null;
+  }
 
   return (
-    <section className="config-panel" aria-label="Node config">
-      {content}
+    <section className={styles.panel} aria-label="Node config">
+      <NodeConfigForm key={node.id} node={node} onChange={onChange} />
     </section>
   );
 };

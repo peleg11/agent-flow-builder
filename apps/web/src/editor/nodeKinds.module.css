@@ -1,0 +1,16 @@
+/* Gives an element and everything in it the colour of one node kind. */
+.llm {
+  --kind-color: var(--color-llm);
+}
+
+.mcp {
+  --kind-color: var(--color-mcp);
+}
+
+.branch {
+  --kind-color: var(--color-branch);
+}
+
+.transform {
+  --kind-color: var(--color-transform);
+}

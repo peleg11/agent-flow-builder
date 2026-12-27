@@ -1,0 +1,64 @@
+.start,
+.dock {
+  position: absolute;
+  z-index: 1;
+}
+
+/* Sizes inside are in em, so this one font size scales the whole start screen with the window. */
+.start {
+  inset: 0;
+  display: grid;
+  place-content: safe center;
+  justify-items: center;
+  gap: 2.25em;
+  padding: 4em 1.5em 2em;
+  font-size: clamp(1rem, 0.9vw, 1.5rem);
+  overflow-y: auto;
+
+  --button-width: 14.75em;
+  --button-padding: 1.4em;
+  --button-gap: 1.4em;
+  --button-shadow: var(--shadow-module);
+  --button-name-size: 1.25em;
+  --description-display: block;
+}
+
+.dock {
+  /* The padding is room for the focus ring and the keys' thickness, which the scroll box would
+     otherwise cut off. */
+  top: calc(var(--space-6) * 2.5 - var(--space-2));
+  left: calc(var(--space-6) - var(--space-2));
+  padding: var(--space-2);
+  max-height: calc(100% - var(--space-6) * 3);
+  overflow-y: auto;
+
+  --button-width: var(--palette-width);
+  --button-padding: var(--space-3) var(--space-4);
+  --button-gap: var(--space-2);
+  --button-shadow: var(--shadow-key);
+  --button-name-size: 1em;
+  --description-display: none;
+}
+
+.question {
+  font-size: 2.9em;
+  font-weight: var(--weight-heavy);
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.dock .question {
+  display: none;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.25em;
+}
+
+.dock .buttons {
+  flex-flow: column;
+  gap: var(--space-3);
+}
