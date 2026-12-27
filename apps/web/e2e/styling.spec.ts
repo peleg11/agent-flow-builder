@@ -1,7 +1,8 @@
 import { expect, type Locator, test } from "@playwright/test";
 
-const outlineStyle = (locator: Locator) =>
-  locator.evaluate((element) => getComputedStyle(element).outlineStyle);
+// --color-focus and --line-state in tokens.css. The style alone would pass for an invisible ring.
+const expectFocusRing = (locator: Locator) =>
+  expect(locator).toHaveCSS("outline", "3px solid rgb(18, 71, 184)");
 
 test("an empty canvas asks for the first node, then gets out of the way", async ({
   page,
@@ -27,7 +28,7 @@ test("keyboard focus is visible on the palette and on a node", async ({
 
   await page.keyboard.press("Tab");
   await expect(addLlm).toBeFocused();
-  expect(await outlineStyle(addLlm)).toBe("solid");
+  await expectFocusRing(addLlm);
 
   await page.keyboard.press("Enter");
   const node = page.getByRole("group", { name: "LLM call" });
@@ -41,7 +42,7 @@ test("keyboard focus is visible on the palette and on a node", async ({
   }
   await expect(node).toBeFocused();
   // React Flow turns this outline off; global.css has to win.
-  expect(await outlineStyle(node)).toBe("solid");
+  await expectFocusRing(node);
 });
 
 test("the canvas jumps instead of sliding when reduced motion is on", async ({

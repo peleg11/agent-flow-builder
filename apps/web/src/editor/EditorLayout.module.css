@@ -38,3 +38,8 @@
 .canvas :global(.react-flow__attribution a) {
   color: var(--color-ink-muted);
 }
+
+/* An outline would be a box around the whole curve. CableEdge colours the cable's casing instead. */
+.canvas :global(.react-flow__edge:focus-visible) {
+  outline: none;
+}

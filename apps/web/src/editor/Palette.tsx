@@ -1,5 +1,4 @@
-import type { NodeKind } from "./editor.types";
-import { nodeKindLabels } from "./nodeKinds";
+import { NodeKind } from "./editor.types";
 import styles from "./Palette.module.css";
 import { PaletteButton } from "./PaletteButton";
 
@@ -8,8 +7,7 @@ type PaletteProps = {
   onAdd: (kind: NodeKind) => void;
 };
 
-// Object.keys types its result as string[]; the Record type guarantees they are NodeKinds.
-const kinds = Object.keys(nodeKindLabels) as NodeKind[];
+const kinds = Object.values(NodeKind);
 
 /**
  * Fills the empty canvas as a start screen, then moves aside once there is a node. It is one

@@ -9,6 +9,7 @@ import {
   type XYPosition,
 } from "@xyflow/react";
 import { useAtom, useStore } from "jotai";
+import type { FocusEvent } from "react";
 import { edgesAtom, nodesAtom } from "./atoms";
 import type { EditorNode, NodeConfig, NodeKind } from "./editor.types";
 import { emptyConfigs, nodeKindLabels } from "./nodeKinds";
@@ -23,6 +24,18 @@ const nodeSpacing = 300;
 const firstNodeX = 240;
 const canvasMargin = 40;
 const slideDuration = 200;
+
+// Large screens start zoomed in, so the first nodes don't look lost on them.
+const largeScreenWidth = 1720;
+const maxStartZoom = 1.45;
+export const defaultViewport: Viewport = {
+  x: 0,
+  y: 0,
+  zoom: Math.min(
+    maxStartZoom,
+    Math.max(1, window.innerWidth / largeScreenWidth),
+  ),
+};
 
 /** The canvas's nodes and edges, and every way to change them. */
 export const useEditor = () => {
@@ -44,13 +57,31 @@ export const useEditor = () => {
     setEdges((current) => addEdge(connection, current));
   };
 
+  const slideTo = (position: XYPosition) => {
+    void setViewport(
+      viewportShowing(position, getViewport(), canvasWidth, canvasHeight),
+      {
+        duration: prefersReducedMotion() ? 0 : slideDuration,
+        // The default slide dips the zoom, and an add during the slide would keep the dip.
+        interpolate: "linear",
+      },
+    );
+  };
+
+  // Keyboard focus only: a clicked node is already in view, and moving it would spoil a drag.
+  const onFocus = ({ target }: FocusEvent<HTMLElement>) => {
+    const focused = nodes.find((node) => node.id === target.dataset.id);
+    if (focused && target.matches(":focus-visible")) {
+      slideTo(focused.position);
+    }
+  };
+
   const addNode = (kind: NodeKind) => {
     const id = newNodeId();
-    // The store, not `nodes`, so two adds before a re-render still line up.
-    const viewport = getViewport();
     const position = nextNodePosition(
+      // The store, not `nodes`, so two adds before a re-render still line up.
       store.get(nodesAtom),
-      canvasHeight / viewport.zoom,
+      canvasHeight / getViewport().zoom,
     );
     setNodes((current) => [
       ...current,
@@ -63,10 +94,7 @@ export const useEditor = () => {
       },
     ]);
     // Otherwise a node added outside the visible canvas looks like the click did nothing.
-    void setViewport(
-      viewportShowing(position, viewport, canvasWidth, canvasHeight),
-      { duration: prefersReducedMotion() ? 0 : slideDuration },
-    );
+    slideTo(position);
   };
 
   const updateConfig = (id: string, config: NodeConfig) => {
@@ -88,6 +116,7 @@ export const useEditor = () => {
     onNodesChange,
     onEdgesChange,
     onConnect,
+    onFocus,
     addNode,
     updateConfig,
   };

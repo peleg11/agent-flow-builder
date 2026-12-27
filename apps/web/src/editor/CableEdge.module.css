@@ -26,11 +26,6 @@
   stroke-width: var(--cable-casing-width-selected);
 }
 
-/* An outline would be a box around the whole curve, so the casing is the focus ring instead. */
-:global(.react-flow__edge:focus-visible) {
-  outline: none;
-}
-
 :global(.react-flow__edge:focus-visible) .casing {
   stroke: var(--color-focus);
 }

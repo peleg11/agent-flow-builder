@@ -6,9 +6,9 @@ export const nodeSummary = (config: NodeConfig): string => {
     case NodeKind.Llm:
       return config.model || "No model yet";
     case NodeKind.Mcp:
-      return (
-        [config.server, config.tool].filter(Boolean).join(".") || "No tool yet"
-      );
+      return config.tool
+        ? [config.server, config.tool].filter(Boolean).join(".")
+        : "No tool yet";
     case NodeKind.Branch:
       return config.condition || "No condition yet";
     case NodeKind.Transform:

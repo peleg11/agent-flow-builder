@@ -16,6 +16,6 @@ export const NodeKind = {
   Transform: "transform",
 } as const satisfies Record<string, NodeKind>;
 
-// React Flow's own node type. `label` is what its default node component renders.
+// React Flow's own node type. `label` is the name that FlowNode shows.
 // The node's kind is `config.type`, so the two can never disagree.
 export type EditorNode = Node<{ label: string; config: NodeConfig }>;

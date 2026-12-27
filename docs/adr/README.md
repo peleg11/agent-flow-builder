@@ -23,3 +23,4 @@ ADRs are not edited after they are accepted, except to fix typos. To change a de
 | [0003](0003-graph-storage.md) | Store a workflow's graph as one JSONB column | Accepted |
 | [0004](0004-typed-api-client.md) | Generated API types with openapi-fetch | Accepted |
 | [0005](0005-styling.md) | CSS Modules, design tokens and no component library | Accepted |
+| [0006](0006-editor-look.md) | The editor looks like a patch bay | Accepted |

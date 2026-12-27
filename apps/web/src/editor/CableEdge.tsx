@@ -15,7 +15,10 @@ export const CableEdge = ({
   const kindClass = sourceNode
     ? kindStyles[sourceNode.data.config.type]
     : undefined;
-  const path = cablePath(sourceX, sourceY, targetX, targetY);
+  const path = cablePath(
+    { x: sourceX, y: sourceY },
+    { x: targetX, y: targetY },
+  );
 
   return (
     <g className={kindClass}>
