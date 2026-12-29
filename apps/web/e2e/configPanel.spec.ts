@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("an edited config is still there after selecting another node and coming back", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/workflows/any-id");
   await page.getByRole("button", { name: "Add LLM call" }).click();
   await page.getByRole("button", { name: "Add Transform" }).click();
   const llm = page.getByRole("group", { name: "LLM call" });
@@ -29,7 +29,7 @@ test("an edited config is still there after selecting another node and coming ba
 });
 
 test("MCP arguments must be a JSON object", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/workflows/any-id");
   await page.getByRole("button", { name: "Add MCP tool" }).click();
   await page.getByRole("group", { name: "MCP tool" }).click();
   const args = page

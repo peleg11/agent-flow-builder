@@ -31,24 +31,26 @@ The API serves a health check locally: see [apps/api/README.md](apps/api/README.
 - Python 3.12 or newer, with [uv](https://docs.astral.sh/uv/)
 - Node.js 22.22+, 24.15+ or 26+, with [pnpm](https://pnpm.io/)
 - [just](https://just.systems/)
-- [Docker](https://docs.docker.com/get-docker/), running: the API's tests start Postgres in a container, so `just check` and `just api` fail without it
+- [Docker](https://docs.docker.com/get-docker/), running: the API's tests start Postgres in a container, and the end-to-end tests use the one in `docker-compose.yml`, so `just check`, `just api` and `just e2e` fail without it
 
 Run `pnpm install` once in `apps/web`. Then, from the repo root:
 
 | Command | What it does |
 | --- | --- |
-| `just check` | Lint, type check and test all three packages |
+| `just check` | Lint, type check and test all three packages, then run the end-to-end tests |
 | `just engine` | The same, for `packages/engine` only |
 | `just api` | The same, for `apps/api` only |
 | `just web` | The same, for `apps/web` only |
+| `just dev` | Starts Postgres, the API and the web app for local development, at http://localhost:5173 |
+| `just e2e` | The end-to-end tests, against the whole stack: see [apps/web/README.md](apps/web/README.md#end-to-end-tests) |
 
-CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these same recipes on every pull request and every push to `main`, one job per package.
+CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these same recipes on every pull request and every push to `main`, one job per package plus one for the end-to-end tests.
 
 ## Review process
 
 `main` is protected: every change goes through a pull request, and a pull request merges only when CI passes. Each one goes through:
 
-1. **CI** runs `just check`, one job per package. It must be green.
+1. **CI** runs the same recipes as `just check`. It must be green.
 2. **CodeRabbit** posts an automated review on the pull request.
 3. **`/code-review`**: run it in Claude Code locally before asking for a merge.
 4. **Merge** with a squash merge. The branch is deleted afterwards.

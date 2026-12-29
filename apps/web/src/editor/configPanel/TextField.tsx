@@ -5,6 +5,7 @@ type TextFieldProps = {
   label: string;
   value: string;
   multiline?: boolean;
+  required?: boolean;
   onChange: (value: string) => void;
 };
 
@@ -12,6 +13,7 @@ export const TextField = ({
   label,
   value,
   multiline = false,
+  required = false,
   onChange,
 }: TextFieldProps) => {
   const Input = multiline ? "textarea" : "input";
@@ -25,7 +27,7 @@ export const TextField = ({
   return (
     <label className={styles.field}>
       {label}
-      <Input value={value} onChange={handleChange} />
+      <Input value={value} required={required} onChange={handleChange} />
     </label>
   );
 };

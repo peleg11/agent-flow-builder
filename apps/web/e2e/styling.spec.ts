@@ -7,7 +7,7 @@ const expectFocusRing = (locator: Locator) =>
 test("an empty canvas asks for the first node, then gets out of the way", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/workflows/any-id");
   const question = page.getByRole("heading", { name: "What happens first?" });
   const panel = page.getByRole("region", { name: "Node config" });
   await expect(question).toBeVisible();
@@ -23,9 +23,11 @@ test("an empty canvas asks for the first node, then gets out of the way", async 
 test("keyboard focus is visible on the palette and on a node", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/workflows/any-id");
   const addLlm = page.getByRole("button", { name: "Add LLM call" });
 
+  // The title comes first: it links back to the workflow list.
+  await page.keyboard.press("Tab");
   await page.keyboard.press("Tab");
   await expect(addLlm).toBeFocused();
   await expectFocusRing(addLlm);
@@ -51,7 +53,7 @@ test("the canvas jumps instead of sliding when reduced motion is on", async ({
   await page.emulateMedia({ reducedMotion: "reduce" });
   // Narrow enough that the second node only fits if the canvas moves.
   await page.setViewportSize({ width: 1000, height: 700 });
-  await page.goto("/");
+  await page.goto("/workflows/any-id");
   const addBranch = page.getByRole("button", { name: "Add Branch" });
   await addBranch.click();
   await expect(page.getByRole("group", { name: "Branch" })).toBeVisible();

@@ -14,10 +14,19 @@ export default defineConfig({
   },
   // Chromium only, for a faster CI. Add other browsers when there's a reason to.
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  // Playwright starts the dev server and waits for it. Locally it reuses one you already run.
-  webServer: {
-    command: `pnpm dev --port ${String(port)} --strictPort`,
-    url: `http://localhost:${String(port)}`,
-    reuseExistingServer: !process.env.CI,
-  },
+  // Playwright starts both servers and waits for them. Locally it reuses ones you already run.
+  // The API needs a migrated database: `just e2e` sets that up first.
+  webServer: [
+    {
+      command: "uv run fastapi run --host 127.0.0.1 --port 8000",
+      cwd: "../api",
+      url: "http://127.0.0.1:8000/health",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: `pnpm dev --port ${String(port)} --strictPort`,
+      url: `http://localhost:${String(port)}`,
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });

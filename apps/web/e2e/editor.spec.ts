@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("build a graph: add two nodes, connect them, delete one", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/workflows/any-id");
   await page.getByRole("button", { name: "Add LLM call" }).click();
   await page.getByRole("button", { name: "Add Transform" }).click();
 
@@ -29,7 +29,7 @@ test("build a graph: add two nodes, connect them, delete one", async ({
 test("a new node is brought into view, even past the edge of the canvas", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/workflows/any-id");
   const addBranch = page.getByRole("button", { name: "Add Branch" });
   // Each node goes 300px to the right of the last, so the ninth would start far off screen.
   for (let added = 0; added < 9; added++) {
@@ -42,7 +42,7 @@ test("a new node is brought into view, even past the edge of the canvas", async 
 });
 
 test("adding nodes quickly doesn't change the zoom", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/workflows/any-id");
   const addBranch = page.getByRole("button", { name: "Add Branch" });
   // Faster than the canvas slides, so most clicks land in the middle of a slide.
   for (let added = 0; added < 9; added++) {
@@ -67,7 +67,7 @@ test("adding nodes quickly doesn't change the zoom", async ({ page }) => {
 test("a node that gets keyboard focus is brought out from under the palette", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/workflows/any-id");
   const addTransform = page.getByRole("button", { name: "Add Transform" });
   for (let added = 0; added < 4; added++) {
     await addTransform.click();
