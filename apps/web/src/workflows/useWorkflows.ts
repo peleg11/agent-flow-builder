@@ -1,4 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  type QueryClient,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { api } from "../api/client";
 
 const workflowsKey = ["workflows"];
@@ -10,6 +15,13 @@ const requireOk = (response: Response) => {
   if (!response.ok) {
     throw new Error(`The API answered ${String(response.status)}`);
   }
+};
+
+// Cancels a load that is already running: it may have started before the change, and TanStack Query
+// would otherwise wait for its outdated answer instead of asking again.
+const refreshWorkflows = async (queryClient: QueryClient) => {
+  await queryClient.cancelQueries({ queryKey: workflowsKey });
+  await queryClient.invalidateQueries({ queryKey: workflowsKey });
 };
 
 export const useWorkflows = () =>
@@ -32,7 +44,10 @@ export const useCreateWorkflow = () => {
       });
       requireOk(response);
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: workflowsKey }),
+    // Not returned: the form is done once the workflow exists, whether or not the refresh works.
+    onSuccess: () => {
+      void refreshWorkflows(queryClient);
+    },
   });
 };
 
@@ -46,7 +61,12 @@ export const useDeleteWorkflow = () => {
       });
       requireOk(response);
     },
-    // After a failure too: a 404 means it was already deleted, so the list on screen is stale.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: workflowsKey }),
+    // Returned, so the button says "Deleting…" until the row is gone.
+    onSuccess: () => refreshWorkflows(queryClient),
+    // A 404 means it was already deleted, so the list on screen is stale. Not returned, so the
+    // error shows right away.
+    onError: () => {
+      void refreshWorkflows(queryClient);
+    },
   });
 };

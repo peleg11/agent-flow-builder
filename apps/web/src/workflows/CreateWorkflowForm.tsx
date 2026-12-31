@@ -16,14 +16,15 @@ export const CreateWorkflowForm = () => {
   const handleNameChange = (value: string) => {
     setName(value.trimStart());
   };
-  const clearName = () => {
-    setName("");
+  // Keeps a name that was typed while the last one was being created.
+  const clearSubmitted = (_: unknown, submitted: string) => {
+    setName((current) => (current.trimEnd() === submitted ? "" : current));
   };
   const handleSubmit = (event: SubmitEvent) => {
     event.preventDefault();
     // Pressing Enter twice must not create two workflows.
     if (!isPending) {
-      mutate(name.trimEnd(), { onSuccess: clearName });
+      mutate(name.trimEnd(), { onSuccess: clearSubmitted });
     }
   };
 

@@ -1,11 +1,11 @@
 import { Link } from "react-router";
-import type { components } from "../api/generated/schema";
 import { ErrorMessage } from "./ErrorMessage";
 import { useDeleteWorkflow } from "./useWorkflows";
 import styles from "./WorkflowItem.module.css";
+import type { WorkflowSummary } from "./workflows.types";
 
 type WorkflowItemProps = {
-  workflow: components["schemas"]["WorkflowSummary"];
+  workflow: WorkflowSummary;
 };
 
 export const WorkflowItem = ({ workflow }: WorkflowItemProps) => {

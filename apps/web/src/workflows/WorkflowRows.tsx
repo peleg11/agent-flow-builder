@@ -1,9 +1,9 @@
-import type { components } from "../api/generated/schema";
 import { WorkflowItem } from "./WorkflowItem";
 import styles from "./WorkflowRows.module.css";
+import type { WorkflowSummary } from "./workflows.types";
 
 type WorkflowRowsProps = {
-  workflows: components["schemas"]["WorkflowSummary"][];
+  workflows: WorkflowSummary[];
 };
 
 export const WorkflowRows = ({ workflows }: WorkflowRowsProps) => {

@@ -5,10 +5,11 @@ import { NotFoundPage } from "./NotFoundPage";
 import { WorkflowsPage } from "./workflows/WorkflowsPage";
 
 // By default TanStack Query waits while the browser is offline, so the page would say "Loading" with
-// no way out. "always" sends the request, which fails and shows the error with its retry.
+// no way out. "always" sends the request, which fails and shows the error with its retry. It also
+// turns off refetching when the connection is back, so that is turned on again.
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { networkMode: "always" },
+    queries: { networkMode: "always", refetchOnReconnect: true },
     mutations: { networkMode: "always" },
   },
 });

@@ -25,3 +25,4 @@ ADRs are not edited after they are accepted, except to fix typos. To change a de
 | [0005](0005-styling.md) | CSS Modules, design tokens and no component library | Accepted |
 | [0006](0006-editor-look.md) | The editor looks like a patch bay | Accepted |
 | [0007](0007-server-state.md) | Server state in TanStack Query | Accepted |
+| [0008](0008-routing.md) | Routing with React Router | Accepted |

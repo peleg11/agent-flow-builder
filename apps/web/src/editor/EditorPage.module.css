@@ -5,7 +5,8 @@
 
 .title {
   position: absolute;
-  z-index: 1;
+  /* Above the start screen, which fills the page while the canvas is empty. */
+  z-index: 2;
   top: var(--space-4);
   left: var(--space-6);
   font-size: var(--text-title);

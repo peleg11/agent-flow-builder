@@ -10,7 +10,7 @@ It is also a learning project, built in small, reviewed pull requests with every
 
 ## Status
 
-Milestone 1 (foundation) is in progress. There are no product features yet. The plan is in [docs/plans/m1-foundation.md](docs/plans/m1-foundation.md), and work is tracked in the [M1: Foundation milestone](https://github.com/peleg11/agent-flow-builder/milestone/1).
+Milestone 2 (single-user editor) is in progress. You can create, open and delete workflows, and build a graph on the canvas. The graph isn't saved yet (#38), and running it comes in milestone 3. The plan is in [docs/plans/m2-single-user-editor.md](docs/plans/m2-single-user-editor.md), and work is tracked in the [M2: Single-user editor milestone](https://github.com/peleg11/agent-flow-builder/milestone/2).
 
 ## Layout
 
@@ -26,7 +26,7 @@ Why the repo is laid out this way is recorded in [ADR-0001](docs/adr/0001-monore
 
 ## Running it
 
-The API serves a health check locally: see [apps/api/README.md](apps/api/README.md). The web app renders a placeholder page: see [apps/web/README.md](apps/web/README.md). You need:
+`just dev` starts the whole app. Details are in [apps/api/README.md](apps/api/README.md) and [apps/web/README.md](apps/web/README.md). You need:
 
 - Python 3.12 or newer, with [uv](https://docs.astral.sh/uv/)
 - Node.js 22.22+, 24.15+ or 26+, with [pnpm](https://pnpm.io/)

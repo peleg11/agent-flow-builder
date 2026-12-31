@@ -15,20 +15,23 @@ export const WorkflowList = () => {
     void refetch();
   };
 
-  if (workflows !== undefined && isError) {
+  if (workflows !== undefined) {
+    const refreshError = isError ? (
+      <LoadError
+        message="We couldn't refresh your workflows, so this list may be out of date."
+        isRetrying={isFetching}
+        onRetry={handleRetry}
+      />
+    ) : null;
+
+    // One place for the rows, with or without the error. In two, React would replace every row when
+    // the error appears, and a row would lose its own "couldn't delete" message.
     return (
       <>
-        <LoadError
-          message="We couldn't refresh your workflows, so this list may be out of date."
-          isRetrying={isFetching}
-          onRetry={handleRetry}
-        />
+        {refreshError}
         <WorkflowRows workflows={workflows} />
       </>
     );
-  }
-  if (workflows !== undefined) {
-    return <WorkflowRows workflows={workflows} />;
   }
   // Not `isError`, which turns false during a retry: the button would disappear while it has the
   // keyboard focus.
