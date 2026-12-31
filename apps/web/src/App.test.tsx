@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import { App } from "./App";
 
-test("renders the placeholder heading", () => {
+test("renders the heading", () => {
   render(<App />);
 
   expect(
