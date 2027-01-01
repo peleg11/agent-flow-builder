@@ -12,7 +12,8 @@ from agent_flow_engine import graph as engine
 class ContractModel(BaseModel):
     # Unknown fields are rejected, not dropped: a typo like "promt" or a field from a newer
     # client fails loudly with a 422 instead of being saved as if it were never sent.
-    model_config = ConfigDict(extra="forbid")
+    # Infinity and NaN are rejected because JSON has no such numbers, so Postgres can't store them.
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
 
 class LlmConfig(ContractModel):
