@@ -8,7 +8,7 @@ dependencies = [
     "agent-flow-engine",
     "alembic>=1.20.1",
     "fastapi[standard]>=0.168.4",
-    "psycopg[binary]>=3.3.10",
+    "psycopg[binary]>=3.3.11",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
     "sqlalchemy[asyncio]>=2.1.10",
