@@ -1,19 +1,33 @@
 version: 2
 
+# Minor and patch updates are grouped into one PR per ecosystem, because separate
+# PRs edit the same lockfile and conflict with each other. Majors stay separate:
+# they can break things, so each gets its own review.
 updates:
   # `uv`, not `pip`: CI runs `uv sync --locked`, so updates must rewrite uv.lock too.
   - package-ecosystem: uv
     directory: /
     schedule:
       interval: weekly
+    # Dependabot can't tell the current version of uv_build or of packages with extras, such as
+    # `fastapi[standard]`, so it can't see that an update is minor: those still get their own PR.
+    groups:
+      uv-minor-patch:
+        update-types: [minor, patch]
 
   # The `npm` ecosystem also handles pnpm lockfiles.
   - package-ecosystem: npm
     directory: /apps/web
     schedule:
       interval: weekly
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    groups:
+      actions-minor-patch:
+        update-types: [minor, patch]
