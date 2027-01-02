@@ -1,3 +1,4 @@
+import json
 from collections.abc import Iterator
 from datetime import datetime
 from typing import Any
@@ -71,6 +72,45 @@ def test_a_malformed_body_gets_the_documented_validation_422(client: TestClient)
     assert response.status_code == 422
     # Validating with the model the schema advertises is what checks that they agree.
     InvalidRequest.model_validate(response.json())
+
+
+@pytest.mark.parametrize(
+    ("position", "arguments"),
+    [
+        ({"x": float("inf"), "y": 0}, {}),
+        ({"x": "inf", "y": 0}, {}),
+        ({"x": 0, "y": 0}, {"limit": float("nan")}),
+        ({"x": 0, "y": 0}, {"filter": {"scores": [1, float("nan")]}}),
+    ],
+    ids=["position", "position-as-string", "argument", "nested-argument"],
+)
+def test_a_non_finite_number_gets_the_documented_validation_422(
+    client: TestClient, position: dict[str, Any], arguments: dict[str, Any]
+) -> None:
+    config = {"type": "mcp", "server": "github", "tool": "search", "arguments": arguments}
+    graph = {"nodes": [{"id": "a", "position": position, "config": config}], "edges": []}
+    # Encoded here because the client's own `json=` refuses to write Infinity and NaN.
+    body = json.dumps({"name": "Not finite", "graph": graph})
+
+    response = client.post("/workflows", content=body, headers={"Content-Type": "application/json"})
+
+    assert response.status_code == 422
+    # Strict, because `response.json()` accepts a bare Infinity or NaN and a browser doesn't.
+    InvalidRequest.model_validate(json.loads(response.text, parse_constant=pytest.fail))
+
+
+def test_deeply_nested_rejected_input_still_gets_a_422(client: TestClient) -> None:
+    # Pydantic's own JSON serializer gives up at about 255 levels, and the 422 echoes the input.
+    nested: list[Any] = []
+    for _ in range(300):
+        nested = [nested]
+
+    response = client.post("/workflows", json={"name": "Deep", "graph": CHAIN, "extra": nested})
+
+    assert response.status_code == 422
+    # Not InvalidRequest: validating a body this deep hits Pydantic's limit in the test itself.
+    [problem] = response.json()["detail"]
+    assert problem["loc"] == ["body", "extra"]
 
 
 def test_an_unknown_id_returns_404(client: TestClient) -> None:

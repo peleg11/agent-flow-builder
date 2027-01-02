@@ -8,7 +8,7 @@ The dependency points one way only: this package imports the engine, never the r
 
 | File | What it does |
 | --- | --- |
-| `src/agent_flow_api/main.py` | `create_app(settings)` builds the app. The module-level `app` is what `fastapi dev` serves. |
+| `src/agent_flow_api/main.py` | `create_app(settings)` builds the app. `invalid_request_response` writes the 422 for a request Pydantic rejects. The module-level `app` is what `fastapi dev` serves. |
 | `src/agent_flow_api/health.py` | `GET /health`, which returns `{"status": "ok"}` while the process is up. |
 | `src/agent_flow_api/settings.py` | Configuration from environment variables, using pydantic-settings. |
 | `src/agent_flow_api/database.py` | Creates the database engine when the app starts and disposes of it on shutdown. `get_session` is the dependency that gives a route a session. |
