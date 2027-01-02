@@ -99,6 +99,20 @@ def test_a_non_finite_number_gets_the_documented_validation_422(
     InvalidRequest.model_validate(json.loads(response.text, parse_constant=pytest.fail))
 
 
+def test_deeply_nested_rejected_input_still_gets_a_422(client: TestClient) -> None:
+    # Pydantic's own JSON serializer gives up at about 255 levels, and the 422 echoes the input.
+    nested: list[Any] = []
+    for _ in range(300):
+        nested = [nested]
+
+    response = client.post("/workflows", json={"name": "Deep", "graph": CHAIN, "extra": nested})
+
+    assert response.status_code == 422
+    # Not InvalidRequest: validating a body this deep hits Pydantic's limit in the test itself.
+    [problem] = response.json()["detail"]
+    assert problem["loc"] == ["body", "extra"]
+
+
 def test_an_unknown_id_returns_404(client: TestClient) -> None:
     response = client.get(f"/workflows/{uuid4()}")
 

@@ -1,22 +1,24 @@
 """Builds the FastAPI app. `app` is the object `fastapi dev` serves."""
 
+import json
 from functools import partial
 
-from fastapi import FastAPI, Request, Response, status
+from fastapi import FastAPI, Request, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
-from pydantic_core import to_json
+from fastapi.responses import JSONResponse
 
 from agent_flow_api import health, workflow_routes
 from agent_flow_api.database import database_lifespan
 from agent_flow_api.settings import Settings
 
 
-async def invalid_request_response(_: Request, error: RequestValidationError) -> Response:
+async def invalid_request_response(_: Request, error: RequestValidationError) -> JSONResponse:
     # FastAPI's own handler crashes with a 500 when the rejected input it echoes back holds
-    # Infinity or NaN, which JSON can't express. This sends the same body with them as strings.
-    body = to_json({"detail": jsonable_encoder(error.errors())}, inf_nan_mode="strings")
-    return Response(body, status.HTTP_422_UNPROCESSABLE_CONTENT, media_type="application/json")
+    # Infinity or NaN, which JSON can't express. This sends the same body with them as strings:
+    # `dumps` writes them as bare constants, and `parse_constant` reads those back as text.
+    detail = json.loads(json.dumps(jsonable_encoder(error.errors())), parse_constant=str)
+    return JSONResponse({"detail": detail}, status.HTTP_422_UNPROCESSABLE_CONTENT)
 
 
 def create_app(settings: Settings) -> FastAPI:
