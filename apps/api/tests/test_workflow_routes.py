@@ -95,7 +95,8 @@ def test_a_non_finite_number_gets_the_documented_validation_422(
     response = client.post("/workflows", content=body, headers={"Content-Type": "application/json"})
 
     assert response.status_code == 422
-    InvalidRequest.model_validate(response.json())
+    # Strict, because `response.json()` accepts a bare Infinity or NaN and a browser doesn't.
+    InvalidRequest.model_validate(json.loads(response.text, parse_constant=pytest.fail))
 
 
 def test_an_unknown_id_returns_404(client: TestClient) -> None:

@@ -106,14 +106,15 @@ class InvalidGraph(ContractModel):
     detail: list[GraphProblem]
 
 
-# The two models below describe FastAPI's built-in 422 body for a request Pydantic rejects.
+# The two models below describe the 422 body for a request Pydantic rejects. Our handler
+# (invalid_request_response in main.py) writes it in the same shape as FastAPI's own.
 # A route that declares its own 422 (InvalidGraph) drops FastAPI's schema for it, so these
 # document it again. They are not named ValidationError/HTTPValidationError because FastAPI
 # would silently replace models with those names with its own schema.
 class InvalidField(BaseModel):
     """One reason the request body failed Pydantic validation."""
 
-    # Plain BaseModel, not ContractModel: these describe FastAPI's output, not ours, so the
+    # Plain BaseModel, not ContractModel: FastAPI and Pydantic choose the fields, not us, so the
     # schema must not claim it has no other fields.
     loc: list[str | int]
     msg: str
